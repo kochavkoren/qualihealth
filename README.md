@@ -1,6 +1,6 @@
-# PALI Health
+# QUALI Health
 
-Before we ask patients to trust AI, ask what the institution lets them know, question, or challenge. Call a system an “assistant,” and you have already directed attention somewhere: toward the help it offers, perhaps away from the judgment it displaces. PALI Health starts with a more modest question: what does the public record let us say about that use, and what does it leave us unable to say?
+Before we ask patients to trust AI, ask what the institution lets them know, question, or challenge. Call a system an “assistant,” and you have already directed attention somewhere: toward the help it offers, perhaps away from the judgment it displaces. QUALI Health starts with a more modest question: what does the public record let us say about that use, and what does it leave us unable to say?
 
 ## How We Read the Public Record
 
