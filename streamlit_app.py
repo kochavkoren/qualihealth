@@ -756,6 +756,7 @@ def render_home():
         st.write(tr('Postdoctoral researcher in the Graduate Program in Communication and Semiotics, PUC São Paulo (PUC-SP).'))
         st.markdown(tr('Project and media enquiries: [kochavkoren@gmail.com](mailto:kochavkoren@gmail.com).'))
         st.caption(tr('This opens your email app. No enquiry is submitted through this site.'))
+        st.write(tr('Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.'))
         st.markdown('#### ' + tr('Photo credits'))
         st.markdown(tr('**Fortaleza:** {0} · [Original photo]({1}) · Public domain', *CITY_PHOTOS["fortaleza"][1:]))
         st.markdown(tr('**Stuttgart:** {0} · [Original photo]({1}) · Public domain', *CITY_PHOTOS["stuttgart"][1:]))
