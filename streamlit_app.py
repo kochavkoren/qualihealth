@@ -2,6 +2,7 @@
 
 import json
 from base64 import b64encode
+from html import escape
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -565,6 +566,27 @@ def apply_comparison_theme():
             border-radius: 0.9rem;
             padding: 1rem;
         }
+        .st-key-city_cases [data-testid="stHorizontalBlock"] { align-items: stretch; }
+        .st-key-city_cases [data-testid="stColumn"] > :first-child,
+        .st-key-city_cases [data-testid="stLayoutWrapper"]:has(> .st-key-case_fortaleza),
+        .st-key-city_cases [data-testid="stLayoutWrapper"]:has(> .st-key-case_stuttgart) { height: 100%; }
+        .st-key-city_cases [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {
+            margin-top: auto;
+        }
+        .qh-city-photo { margin: 0; }
+        .qh-city-photo img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2 / 1;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+        .qh-city-photo figcaption {
+            color: #354a63;
+            font-size: 0.8rem;
+            margin-top: 0.35rem;
+        }
         .st-key-policy_comparison h2, .st-key-case_comparison h3 {
             color: #1A5BB1;
         }
@@ -633,6 +655,33 @@ def render_policy_comparison(records):
                         st.link_button(tr('Read the official source'), entry["official_url"])
 
 
+CITY_PHOTOS = {
+    "fortaleza": (
+        "Fortaleza’s beachfront and skyline",
+        "Pascal Moulin",
+        "https://commons.wikimedia.org/wiki/File:Praia_de_Fortaleza.jpg",
+    ),
+    "stuttgart": (
+        "Stuttgart and its surrounding hills, seen from the Birkenkopf",
+        "Jorge1767",
+        "https://commons.wikimedia.org/wiki/File:Stuttgart_View_from_Birkenkopf.jpg",
+    ),
+}
+
+
+def render_city_photo(city):
+    alt, author, source = CITY_PHOTOS[city]
+    image = Path(__file__).resolve().parent / "docs" / "assets" / f"case-{city}.webp"
+    src = b64encode(image.read_bytes()).decode("ascii")
+    st.html(
+        '<figure class="qh-city-photo">'
+        f'<img src="data:image/webp;base64,{src}" alt="{escape(tr(alt))}" width="704" height="352">'
+        f'<figcaption>{escape(tr("Photo: {0} · Public domain", author))}'
+        f' · <a href="{escape(source)}" target="_blank" rel="noopener noreferrer">{escape(tr("Photo source"))}</a>'
+        '</figcaption></figure>'
+    )
+
+
 def render_home():
     st.set_page_config(
         page_title=tr('Who bears the burden of AI in health? | QUALI Health'), page_icon=MARK.read_text(encoding="utf-8"),
@@ -652,17 +701,20 @@ def render_home():
 
     st.markdown(tr('### Compare the same experience in two places'))
     st.write(tr('The same fictional breach. Two different routes for asking what happened.'))
-    ceara, germany = st.columns(2)
-    with ceara:
-        with st.container(key="case_fortaleza"):
-            st.markdown(tr('#### Fortaleza, Ceará, Brazil'))
-            st.write(tr('A clinic’s copy of your heart-rate history leaks. Who should tell you?'))
-            st.page_link(protections_page, label=tr('Read the Fortaleza case'), query_params={"case": "fortaleza"})
-    with germany:
-        with st.container(key="case_stuttgart"):
-            st.markdown(tr('#### Stuttgart, Baden-Württemberg, Germany'))
-            st.write(tr('The same breach. Which steps are still yours to take?'))
-            st.page_link(protections_page, label=tr('Read the Stuttgart case'), query_params={"case": "stuttgart"})
+    with st.container(key="city_cases"):
+        ceara, germany = st.columns(2)
+        with ceara:
+            with st.container(key="case_fortaleza", height="stretch"):
+                render_city_photo('fortaleza')
+                st.markdown(tr('#### Fortaleza, Ceará, Brazil'))
+                st.write(tr('A clinic’s copy of your heart-rate history leaks. Who should tell you?'))
+                st.page_link(protections_page, label=tr('Read the Fortaleza case'), query_params={"case": "fortaleza"})
+        with germany:
+            with st.container(key="case_stuttgart", height="stretch"):
+                render_city_photo('stuttgart')
+                st.markdown(tr('#### Stuttgart, Baden-Württemberg, Germany'))
+                st.write(tr('The same breach. Which steps are still yours to take?'))
+                st.page_link(protections_page, label=tr('Read the Stuttgart case'), query_params={"case": "stuttgart"})
     st.page_link(protections_page, label=tr('What protections apply where you live?'), icon=":material/arrow_forward:")
     records, sources, searches = load_catalog()
     render_policy_comparison(records)
@@ -704,6 +756,10 @@ def render_home():
         st.write(tr('Postdoctoral researcher in the Graduate Program in Communication and Semiotics, PUC São Paulo (PUC-SP).'))
         st.markdown(tr('Project and media enquiries: [kochavkoren@gmail.com](mailto:kochavkoren@gmail.com).'))
         st.caption(tr('This opens your email app. No enquiry is submitted through this site.'))
+        st.markdown('#### ' + tr('Photo credits'))
+        st.markdown(tr('**Fortaleza:** {0} · [Original photo]({1}) · Public domain', *CITY_PHOTOS["fortaleza"][1:]))
+        st.markdown(tr('**Stuttgart:** {0} · [Original photo]({1}) · Public domain', *CITY_PHOTOS["stuttgart"][1:]))
+        st.caption(tr('The photographs are cropped for the cards.'))
     render_research_entry(records)
     st.divider()
     downloads, method = st.tabs((tr('Download data'), tr('Read the method')))

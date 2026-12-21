@@ -209,7 +209,15 @@
     "sources": "fontes",
     "search log": "registro de buscas",
     "Explore protections": "Explorar proteções",
-    "The source texts and downloadable datasets are kept in their published languages.": "As fontes e os arquivos para download permanecem nos idiomas em que foram publicados."
+    "The source texts and downloadable datasets are kept in their published languages.": "As fontes e os arquivos para download permanecem nos idiomas em que foram publicados.",
+    "Fortaleza’s beachfront and skyline": "Orla e prédios à beira-mar de Fortaleza",
+    "Stuttgart and its surrounding hills, seen from the Birkenkopf": "Stuttgart e as colinas ao redor, vistas do Birkenkopf",
+    "Photo: {0} · Public domain": "Foto: {0} · Domínio público",
+    "Photo source": "Fonte da foto",
+    "Photo credits": "Créditos das fotos",
+    "**Fortaleza:** {0} · [Original photo]({1}) · Public domain": "**Fortaleza:** {0} · [Foto original]({1}) · Domínio público",
+    "**Stuttgart:** {0} · [Original photo]({1}) · Public domain": "**Stuttgart:** {0} · [Foto original]({1}) · Domínio público",
+    "The photographs are cropped for the cards.": "As fotos foram recortadas para os cards."
   },
   "de": {
     "What can the person find out, decline, or ask someone to review?": "Was kann die betroffene Person erfahren, ablehnen oder überprüfen lassen?",
@@ -421,6 +429,14 @@
     "sources": "Quellen",
     "search log": "Suchprotokoll",
     "Explore protections": "Schutzregeln erkunden",
-    "The source texts and downloadable datasets are kept in their published languages.": "Quellen und herunterladbare Datensätze bleiben in den Sprachen ihrer veröffentlichten Fassungen."
+    "The source texts and downloadable datasets are kept in their published languages.": "Quellen und herunterladbare Datensätze bleiben in den Sprachen ihrer veröffentlichten Fassungen.",
+    "Fortaleza’s beachfront and skyline": "Strandpromenade und Skyline von Fortaleza",
+    "Stuttgart and its surrounding hills, seen from the Birkenkopf": "Stuttgart und die umliegenden Hügel, vom Birkenkopf aus gesehen",
+    "Photo: {0} · Public domain": "Foto: {0} · Gemeinfrei",
+    "Photo source": "Bildquelle",
+    "Photo credits": "Bildnachweise",
+    "**Fortaleza:** {0} · [Original photo]({1}) · Public domain": "**Fortaleza:** {0} · [Originalfoto]({1}) · Gemeinfrei",
+    "**Stuttgart:** {0} · [Original photo]({1}) · Public domain": "**Stuttgart:** {0} · [Originalfoto]({1}) · Gemeinfrei",
+    "The photographs are cropped for the cards.": "Die Fotos wurden für die Karten zugeschnitten."
   }
 }
