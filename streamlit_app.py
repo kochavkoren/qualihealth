@@ -504,6 +504,15 @@ def render_fortaleza_example():
             "Article 48 requires the data controller to notify the national data protection authority and "
             "affected people when an incident may pose a relevant risk or cause relevant harm."
         )
+        st.markdown("#### What remains open?")
+        st.write(
+            "What would you need to know to tell whether someone reviewed the summary, or to find "
+            "the clinic’s route for asking for a correction?"
+        )
+        st.caption(
+            "Not stated in this source is different from not yet checked. Neither means a protection "
+            "or a route for raising a concern does not exist."
+        )
         st.caption(
             "To find the state passage below, select Brazil, then Ceará. Choose “Start with my own question” "
             "to see the general AI rule. Article 48 is linked here for this example, not presented as a newly coded catalog entry."
