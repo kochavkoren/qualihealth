@@ -473,6 +473,39 @@ def render_home():
     render_footer()
 
 
+def render_fortaleza_example():
+    with st.expander("Try an example: Heart-rate records in Fortaleza, Ceará, Brazil"):
+        st.caption("Fictional example. No patient records are used. This does not describe how Apple Watch or any particular clinic handles data.")
+        st.write(
+            "You live in Fortaleza, Ceará, Brazil. You have a heart condition and keep track of your "
+            "heart rate on your Apple Watch. At a visit, you choose to show that history. Later, you "
+            "see a summary in your care record and learn that the clinic used AI to draft it without "
+            "telling you. Recording your heart rate, sharing it, and using AI to turn it into a "
+            "clinical summary are three different acts."
+        )
+        st.markdown("#### Start with what changed")
+        st.write(
+            "Who received the heart-rate history? What did the summary leave out? Did a person review "
+            "it before it entered the record? How could you see or request a correction of the record?"
+        )
+        st.markdown("#### Read the state and federal layers separately")
+        st.markdown(
+            "**Ceará.** [Law No. 17,611/2021, arts. 2–3](https://www2.al.ce.gov.br/legislativo/legislacao5/leis2021/17611.htm) "
+            "sets general AI requirements about privacy, control over supplied data, and human oversight. "
+            "The passage in our catalog does not describe a specific clinical route for challenging an AI-drafted note."
+        )
+        st.markdown(
+            "**Brazil.** The [General Data Protection Law (LGPD), arts. 5, 11 and 18](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) "
+            "treats identifiable health data as sensitive, specifies grounds for processing it, and provides "
+            "rights such as access and correction. The relevant basis and practical route depend on who "
+            "used the data and why; consent is not the only possible basis."
+        )
+        st.caption(
+            "To find the state passage below, select Brazil, then Ceará. Choose “Start with my own question” "
+            "to see the general AI rule. Return to the full Brazil module to compare federal records."
+        )
+
+
 def render_protections():
     st.set_page_config(page_title="What protections apply where you live? | QUALI Health")
     render_logo()
@@ -483,6 +516,7 @@ def render_protections():
         "Then read what a public rule or guidance document says you may be told, decline, or challenge."
     )
     st.caption("The catalog shows what the public record says, not what happened to you or what applies to every case.")
+    render_fortaleza_example()
     records, _, _ = load_catalog()
     render_explorer(records)
     render_footer()
