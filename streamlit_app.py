@@ -458,9 +458,16 @@ def render_method():
 
 
 def render_logo():
-    logo = ROOT / "docs/assets/quali-health-logo.svg"
-    if logo.is_file():
-        st.image(str(logo), width=176)
+    mark = MARK.read_text(encoding="utf-8").replace(
+        '<svg ', '<svg width="52" height="52" focusable="false" ', 1
+    )
+    st.html(
+        '<div style="display:flex;align-items:center;gap:0.65rem;max-width:100%;">'
+        f'<span aria-hidden="true" style="display:flex;flex:0 0 52px;">{mark}</span>'
+        '<span style="color:#0B2448;font-size:clamp(1.8rem,6vw,2.6rem);'
+        'font-weight:750;line-height:1.15;user-select:text;">QUALI Health</span>'
+        '</div>'
+    )
 
 
 # Simplified public-domain land outlines (Natural Earth, 1:110m); bundled, not fetched by the browser.
