@@ -15,7 +15,7 @@ The 20 December 2026 pilot contains **78 provisional coded passages** across 47 
 
 ## Provenance and planned European coverage
 
-The United States module builds on a workbook compiled by hand. The Brazil, Germany, and United Kingdom pilot workbooks were prepared with AI assistance. Coding is provisional; independent second review is pending.
+Kochav Koren reports that the underlying policy research for the United States and Brazil modules was conducted without AI assistance. The United Kingdom and Germany modules used AI assistance; the step in which it was used is not recorded for each entry. The project aims to keep people responsible for checking the source, interpreting the text, and making corrections. Coding is provisional; independent second review is pending.
 
 Germany is the pilot’s only EU member-state case. EU-level instruments are a separate layer, not evidence of coverage in other member states. The next phase we plan is a country-by-country qualitative comparison: read official texts in context, check how EU and national rules interact, and document what each source does and does not support.
 - **Brazil:** Federal, state, district, and municipal layers are separate. The workbook is not a complete survey of subnational measures.

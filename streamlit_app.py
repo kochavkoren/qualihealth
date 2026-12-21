@@ -1,5 +1,6 @@
 """QUALI Health: a question-first explorer for the public research pilot."""
 
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -222,6 +223,14 @@ def safe_https(url):
     return parts.scheme == "https" and bool(parts.hostname) and not parts.username
 
 
+def research_provenance(module):
+    if module in ("United States", "Brazil"):
+        return "The underlying policy research for this module was conducted without AI assistance, as reported by the project author."
+    if module in ("United Kingdom", "Germany"):
+        return "This module used AI assistance. The AI step for this individual entry is not documented."
+    return "AI assistance is not documented for this module."
+
+
 def render_record(row):
     st.markdown("#### What this passage supports")
     st.caption(f"{row['jurisdiction']} · {row['legal_force']} · {row['regulatory_layer']}")
@@ -238,10 +247,9 @@ def render_record(row):
         "A search date is not a verification date. A recorded source check does not mean "
         "the passage has had independent human verification."
     )
-    if row["working_id"].split("-")[-1].isdigit() and row["working_id"].count("-") == 1 and row["working_id"].startswith("P-"):
-        st.write("**AI assistance:** The U.S. module builds on a hand-compiled workbook. AI use for this individual entry is not documented.")
-    else:
-        st.write("**AI assistance:** This pilot module was prepared with AI assistance. The AI step for this individual entry is not documented.")
+    code = row["working_id"]
+    module = next((name for name, (pattern, _) in MODULES.items() if re.match(pattern, code)), None)
+    st.write(f"**AI assistance:** {research_provenance(module)}")
     with st.expander("Source and comparison details"):
         value("Responsible actor", row["regulated_actor"])
         value("Source and exact passage", f"{row['title_en']} · {row['exact_locator']}")
@@ -355,6 +363,7 @@ def render_downloads(records, sources, searches):
     st.write(f"{len(records)} coded passages · {len(sources)} official source records · "
              f"{len(searches)} documented searches")
     for country, (_, filename) in MODULES.items():
+        st.caption(f"**{country} · Research provenance.** {research_provenance(country)}")
         st.download_button(
             f"Download {country} workbook (.xlsx)", (DATA / filename).read_bytes(),
             filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -387,7 +396,7 @@ def render_method():
         "3. **Revisit the question.** Note what the source leaves open and what to check next."
     )
     st.markdown("#### How the pilot was built")
-    st.write("The United States module builds on a workbook compiled by hand. The Brazil, Germany, and United Kingdom pilot workbooks were prepared with AI assistance. Coding is provisional; independent second review is pending.")
+    st.write("Kochav Koren reports that the underlying policy research for the United States and Brazil modules was conducted without AI assistance. The United Kingdom and Germany modules used AI assistance; the step in which it was used is not recorded for each entry. The project aims to keep people responsible for checking the source, interpreting the text, and making corrections. Coding is provisional; independent second review is pending.")
     st.markdown("#### How we update and verify the data")
     st.write(
         "For the next phase, we propose weekly searches of official sources and dated monthly "
