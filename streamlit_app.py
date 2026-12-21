@@ -535,11 +535,90 @@ def render_research_entry(records):
         st.switch_page(protections_page, query_params={"view": "search"})
 
 
+def apply_comparison_theme():
+    st.html("""
+        <style>
+        .st-key-case_fortaleza, .st-key-case_stuttgart,
+        .st-key-policy_comparison, .st-key-case_comparison {
+            background: #F0F6FF;
+            border: 1px solid #C9DDF5;
+            border-radius: 0.9rem;
+            padding: 1rem;
+        }
+        .st-key-policy_comparison h2, .st-key-case_comparison h3 {
+            color: #1A5BB1;
+        }
+        @media (max-width: 480px) {
+            .st-key-case_fortaleza, .st-key-case_stuttgart,
+            .st-key-policy_comparison, .st-key-case_comparison { padding: 0.75rem; }
+        }
+        </style>
+    """)
+
+
+def comparison_groups(records, scenario_ids=()):
+    matches = filter_catalog(records, (), scenario_ids)
+    return {country: filter_catalog(matches, (country,)) for country in MODULES}
+
+
+def render_policy_comparison(records):
+    with st.container(key="policy_comparison"):
+        st.header("One question, four countries")
+        st.write("Compare what public documents say in Brazil, Germany, the United Kingdom, and the United States.")
+        st.caption("No personal details needed. Choose a question; the app only filters public documents.")
+        choices = tuple(SCENARIOS)
+        situation = st.selectbox(
+            "Choose a question to compare",
+            choices,
+            index=None,
+            placeholder="Select a question",
+            format_func=lambda choice: (
+                "Browse all public records" if not SCENARIOS[choice][1] else SCENARIOS[choice][0]
+            ),
+            key="compare_policy_question",
+        )
+        if situation is None:
+            st.caption("Read the same question across all four modules, then open the exact source.")
+            return
+        question, starting_ids, cue = SCENARIOS[situation]
+        st.write(question)
+        st.caption(cue)
+        grouped = comparison_groups(records, starting_ids)
+        st.caption("These are starting passages from a provisional pilot. No match does not mean no protection.")
+        columns = st.columns(2)
+        for i, (country, passages) in enumerate(grouped.items()):
+            with columns[i % 2]:
+                with st.expander(f"{country} · {len(passages)} related passages"):
+                    if passages.empty:
+                        st.write("No starting passage in this selection. Try browsing all public records.")
+                        continue
+                    entries = passages.set_index("working_id", drop=False)
+                    selected_record = st.selectbox(
+                        f"Passage in {country}",
+                        entries.index.tolist(),
+                        format_func=lambda code: f"{entries.at[code, 'jurisdiction']} · {entries.at[code, 'measure_or_instrument']}",
+                        key=f"compare_passage_{country}",
+                    )
+                    entry = entries.loc[selected_record]
+                    st.caption(f"{entry['jurisdiction']} · {entry['legal_force']} · {entry['review_status']}")
+                    value("What the institution must or is advised to do", entry["institutional_duty"])
+                    value("What a person can do", entry["patient_option"])
+                    value("Practical route, if recorded", entry["practical_channel"])
+                    value("When this applies", entry["trigger"])
+                    value("Exceptions and limits", entry["exceptions_and_limits"])
+                    value("Exact passage", entry["exact_locator"])
+                    value("How far the comparison goes", entry["comparability_note"])
+                    st.caption(f"Source check: {entry['checked_on'].split(' ')[0] or 'Not recorded'} · {research_provenance(country)}")
+                    if safe_https(entry["official_url"]):
+                        st.link_button("Read the official source", entry["official_url"])
+
+
 def render_home():
     st.set_page_config(
         page_title="Who bears the burden of AI in health? | QUALI Health", page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
     )
     render_logo()
+    apply_comparison_theme()
     st.title("Who bears the burden of AI in health?")
     st.write(
         "When AI shapes a health record, a recommendation, or a decision, who has to find out "
@@ -556,16 +635,18 @@ def render_home():
     st.write("The same fictional breach. Two different routes for asking what happened.")
     ceara, germany = st.columns(2)
     with ceara:
-        with st.container(border=True):
+        with st.container(key="case_fortaleza"):
             st.markdown("#### Fortaleza, Ceará, Brazil")
             st.write("A clinic’s copy of your heart-rate history leaks. Who should tell you?")
             st.page_link(protections_page, label="Read the Fortaleza case", query_params={"case": "fortaleza"})
     with germany:
-        with st.container(border=True):
+        with st.container(key="case_stuttgart"):
             st.markdown("#### Stuttgart, Baden-Württemberg, Germany")
             st.write("The same breach. Which steps are still yours to take?")
             st.page_link(protections_page, label="Read the Stuttgart case", query_params={"case": "stuttgart"})
     st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
+    records, sources, searches = load_catalog()
+    render_policy_comparison(records)
     st.divider()
     with st.expander("About the project: origin, AI use, ethics, and OSF"):
         st.write(
@@ -613,7 +694,6 @@ def render_home():
         st.write("Postdoctoral researcher in the Graduate Program in Communication and Semiotics, PUC São Paulo (PUC-SP).")
         st.markdown("Project and media enquiries: [kochavkoren@gmail.com](mailto:kochavkoren@gmail.com).")
         st.caption("This opens your email app. No enquiry is submitted through this site.")
-    records, sources, searches = load_catalog()
     render_research_entry(records)
     st.divider()
     downloads, method = st.tabs(("Download data", "Read the method"))
@@ -726,6 +806,7 @@ def render_protections():
         page_title="What protections apply where you live? | QUALI Health", page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
     )
     render_logo()
+    apply_comparison_theme()
     st.page_link(home_page, label="Back to QUALI Health", icon=":material/arrow_back:")
     st.title("What protections apply where you live?")
     st.write(
@@ -740,9 +821,10 @@ def render_protections():
         st.header("Explore matching public records")
         render_explorer(records, defaults)
         st.divider()
-    render_fortaleza_example(expanded=selected_case == "fortaleza")
-    render_stuttgart_example(expanded=selected_case == "stuttgart")
-    render_comparison()
+    with st.container(key="case_comparison"):
+        render_fortaleza_example(expanded=selected_case == "fortaleza")
+        render_stuttgart_example(expanded=selected_case == "stuttgart")
+        render_comparison()
     if not defaults:
         render_explorer(records)
     render_footer()
