@@ -554,6 +554,8 @@ def render_home():
             st.markdown("#### What will be archived on OSF")
             st.write("We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.")
             st.markdown("[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)")
+        st.markdown("#### Visual identity")
+        st.write("Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.")
         st.markdown("#### Related manuscript")
         st.markdown("*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.")
     records, sources, searches = load_catalog()
