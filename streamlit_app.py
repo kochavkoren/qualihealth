@@ -267,12 +267,53 @@ def render_record(row):
         st.link_button("Read the official source", row["official_url"])
 
 
+def wider_jurisdictions(country, jurisdiction):
+    if country == "Germany":
+        if jurisdiction.startswith("DE-"):
+            return (("DE", "German federal sources"), ("EU", "European Union sources"))
+        if jurisdiction == "DE":
+            return (("EU", "European Union sources"),)
+    if country == "Brazil" and jurisdiction.startswith("BR-"):
+        return (("BR", "Brazilian federal sources"),)
+    if country == "United States" and jurisdiction.startswith("US-"):
+        return (("US", "U.S. federal sources"),)
+    if country == "United Kingdom":
+        if jurisdiction in ("GB-ENG", "GB-SCT", "GB-WLS"):
+            return (("GB", "Great Britain sources"), ("UK", "UK-wide sources"))
+        if jurisdiction in ("GB", "UK-NIR"):
+            return (("UK", "UK-wide sources"),)
+    return ()
+
+
+def render_wider_sources(scope, country, jurisdiction, starting_ids):
+    layers = wider_jurisdictions(country, jurisdiction)
+    if not layers:
+        return
+    matches = filter_catalog(scope, (), starting_ids)
+    groups = [(label, matches.loc[matches["jurisdiction"].eq(code)]) for code, label in layers]
+    groups = [(label, rows) for label, rows in groups if not rows.empty]
+    if not groups:
+        return
+    st.markdown("### Related sources at other levels")
+    st.caption("These are separate from the selected jurisdiction. A related source does not establish that a rule applies to your case.")
+    for label, rows in groups:
+        st.markdown(f"**{label}**")
+        for _, item in rows.iterrows():
+            title = item["measure_or_instrument"]
+            locator = item["exact_locator"]
+            st.markdown(f"- {title}, {locator} · {item['legal_force']}")
+            if safe_https(item["official_url"]):
+                st.markdown(f"  [Read official source]({item['official_url']})")
+
+
 def render_explorer(records, defaults=None):
     default_country, default_jurisdiction, default_situation = defaults or ("", "", "")
     modules = ("All four country modules", *MODULES)
     country = st.selectbox("Where did it happen?", modules, index=modules.index(default_country) if default_country in modules else 0)
     countries = () if country == modules[0] else (country,)
-    scope = filter_catalog(records, countries)
+    module_scope = filter_catalog(records, countries)
+    scope = module_scope
+    jurisdiction = ""
     if countries:
         present = set(scope["jurisdiction"])
         places = JURISDICTIONS[country]
@@ -294,15 +335,7 @@ def render_explorer(records, defaults=None):
             )
         if jurisdiction:
             scope = scope.loc[scope["jurisdiction"].eq(jurisdiction)]
-            st.caption("Showing this jurisdiction only. Select all jurisdictions to read across levels.")
-            if scope.empty:
-                st.info(
-                    "No provision has been coded here yet. This is an ongoing project, and more "
-                    "jurisdictions are planned for a later phase. A gap in the catalog does not mean "
-                    "there is no rule. Check the wider layers and the coverage notes."
-                )
-                st.markdown(f"[Read coverage and limits]({GITHUB}/blob/main/COVERAGE.md)")
-                return
+            st.caption("Results for the selected jurisdiction come first. Related sources from other levels appear separately below.")
     situations = tuple(SCENARIOS)
     situation = st.selectbox("What happened?", situations, index=situations.index(default_situation) if default_situation in situations else 0)
     question, scenario_ids, cue = SCENARIOS[situation]
@@ -310,13 +343,16 @@ def render_explorer(records, defaults=None):
     st.caption(cue)
     guided = st.checkbox("Limit to this situation’s starting records", value=bool(scenario_ids),
                         key=f"guided_{situation}", disabled=not scenario_ids)
-    found = filter_catalog(scope, (), scenario_ids if guided else ())
+    starting_ids = scenario_ids if guided else ()
+    found = filter_catalog(scope, (), starting_ids)
     st.caption(f"{len(found)} of {len(records)} coded passages · preliminary catalog")
     if found.empty:
         st.info(
-            "No matching passage in this selection. Broaden the search or clear a filter. "
-            "This pilot is still in progress. No match does not mean no rule exists."
+            "No matching passage in this selection. This pilot is still in progress: "
+            "no match does not mean no rule exists."
         )
+        render_wider_sources(module_scope, country, jurisdiction, starting_ids)
+        st.markdown(f"[Read coverage and limits]({GITHUB}/blob/main/COVERAGE.md)")
         return
 
     by_id = found.set_index("working_id", drop=False)
@@ -344,6 +380,8 @@ def render_explorer(records, defaults=None):
             "Download matching passages (.csv)", found.to_csv(index=False),
             "quali-health-matching-passages.csv", "text/csv",
         )
+
+    render_wider_sources(module_scope, country, jurisdiction, starting_ids)
 
 
 def render_downloads(records, sources, searches):
@@ -551,7 +589,8 @@ def render_home():
             st.markdown("#### Research ethics: what belongs in the dataset")
             st.write("The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.")
             st.write("This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.")
-            st.markdown("#### What will be archived on OSF")
+            st.markdown("#### Open Science Framework (OSF)")
+            st.info("OSF archive planned. The public working files are available on GitHub; no OSF record has been published yet.")
             st.write("We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.")
             st.markdown("[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)")
         st.markdown("#### Visual identity")
