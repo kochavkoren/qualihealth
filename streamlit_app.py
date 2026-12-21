@@ -433,65 +433,63 @@ def render_method():
 def render_logo():
     logo = ROOT / "docs/assets/quali-health-logo.svg"
     if logo.is_file():
-        st.image(str(logo), width=300)
+        st.image(str(logo), width=176)
 
 
 def render_home():
-    st.set_page_config(page_title="Who bears the burden of AI in health? | QUALI Health")
+    st.set_page_config(page_title="Who bears the burden of AI in health? | QUALI Health", layout="centered")
     render_logo()
     st.title("Who bears the burden of AI in health?")
-    st.markdown(
+    st.write(
         "When AI shapes a health record, a recommendation, or a decision, who has to find out "
         "what happened and work out how to challenge it?"
     )
-    st.markdown(
-        "**QUALI Health** is an open research project about whether people can understand and use "
-        "public protections when AI enters their experience of health. AI literacy is also a public "
-        "responsibility: institutions should make clear what AI did, who is accountable, and where a person can turn."
-    )
+    st.caption("QUALI Health · An open research pilot by Kochav Koren")
     st.header("How real is AI’s presence in your experience of health?")
-    st.markdown(
-        "You feel a pain that won’t go away. Before you speak to anyone, a health app asks what "
-        "you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?"
+    st.write(
+        "You feel a pain that won’t go away. A health app asks what you’re feeling before you "
+        "speak to anyone. Where did AI enter that experience, and what did it change?"
     )
-    st.markdown(
-        "Follow what AI did, from the first question to any note, recommendation, or decision that followed. "
-        "Then see what public rules say you can know, refuse, or challenge where you live."
-    )
-    st.caption("QUALI Health · A public research pilot by Kochav Koren")
-    records, sources, searches = load_catalog()
+
     st.markdown("### Compare the same experience in two places")
-    st.write("If you did nothing wrong, why is it your job to find out what happened to your health data?")
+    st.write("The same fictional breach. Two different routes for asking what happened.")
     ceara, germany = st.columns(2)
     with ceara:
         with st.container(border=True):
             st.markdown("#### Fortaleza, Ceará, Brazil")
-            st.write("Your clinic’s copy of the heart-rate records you shared is exposed. Who should tell you, and where can you turn if the clinic does not help?")
+            st.write("A clinic’s copy of your heart-rate history leaks. Who should tell you?")
             st.page_link(protections_page, label="Read the Fortaleza case", query_params={"case": "fortaleza"})
     with germany:
         with st.container(border=True):
             st.markdown("#### Stuttgart, Baden-Württemberg, Germany")
-            st.write("The same fictional breach, with a different set of public rules and complaint routes. What work still falls to you?")
+            st.write("The same breach. Which steps are still yours to take?")
             st.page_link(protections_page, label="Read the Stuttgart case", query_params={"case": "stuttgart"})
     st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
-    st.markdown("### Where QUALI Health began")
-    st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
-    st.write("Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.")
-    st.markdown("### About the project")
-    ai_tab, ethics_tab = st.tabs(("Use of AI", "Research ethics and OSF"))
-    with ai_tab:
-        st.markdown("### How this site and its research were made")
-        st.write("This website’s design, code, and text were produced with AI under Kochav Koren’s supervision. Koren set the research question and editorial direction, drawing on his own experience of listening. How the site was built is separate from how the policy research was done.")
-        st.markdown("**Policy research:** The United States and Brazil modules were researched without AI assistance, as reported by Koren. The United Kingdom and Germany modules used AI assistance. Where the role of AI was not recorded for a particular entry, the record says so.")
-    with ethics_tab:
-        st.markdown("#### Research ethics: what belongs in the dataset")
-        st.write("The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.")
-        st.write("This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.")
-        st.markdown("#### What will be archived on OSF")
-        st.write("We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.")
-        st.markdown("[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)")
-    st.markdown("#### Related manuscript")
-    st.markdown("*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.")
+    st.divider()
+    with st.expander("About the project: origin, AI use, ethics, and OSF"):
+        st.write(
+            "We study who can make sense of and use public protections when AI enters an experience "
+            "of health. AI literacy is also a public responsibility: institutions should explain what "
+            "AI did, who is accountable, and where someone can turn."
+        )
+        st.markdown("### Where QUALI Health began")
+        st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
+        st.write("Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.")
+        ai_tab, ethics_tab = st.tabs(("Use of AI", "Research ethics and OSF"))
+        with ai_tab:
+            st.markdown("### How this site and its research were made")
+            st.write("This website’s design, code, and text were produced with AI under Kochav Koren’s supervision. Koren set the research question and editorial direction, drawing on his own experience of listening. How the site was built is separate from how the policy research was done.")
+            st.markdown("**Policy research:** The United States and Brazil modules were researched without AI assistance, as reported by Koren. The United Kingdom and Germany modules used AI assistance. Where the role of AI was not recorded for a particular entry, the record says so.")
+        with ethics_tab:
+            st.markdown("#### Research ethics: what belongs in the dataset")
+            st.write("The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.")
+            st.write("This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.")
+            st.markdown("#### What will be archived on OSF")
+            st.write("We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.")
+            st.markdown("[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)")
+        st.markdown("#### Related manuscript")
+        st.markdown("*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.")
+    records, sources, searches = load_catalog()
     downloads, method = st.tabs(("Download data", "Read the method"))
     with downloads:
         render_downloads(records, sources, searches)
@@ -598,19 +596,14 @@ def render_comparison():
 
 
 def render_protections():
-    st.set_page_config(page_title="What protections apply where you live? | QUALI Health")
+    st.set_page_config(page_title="What protections apply where you live? | QUALI Health", layout="centered")
     render_logo()
     st.page_link(home_page, label="Back to QUALI Health", icon=":material/arrow_back:")
     st.title("What protections apply where you live?")
     st.write(
-        "Start with where it happened and how AI entered the experience. "
-        "Then read what a public rule or guidance document says you may be told, decline, or challenge."
+        "Start with what happened and where. Follow the public record to see what it explains and what it leaves open."
     )
     st.caption("The catalog shows what the public record says, not what happened to you or what applies to every case.")
-    st.write(
-        "The comparison asks more than whether a safeguard exists on paper: how clearly is it "
-        "explained, what does someone have to do to use it, and what has not been verified?"
-    )
     selected_case = st.query_params.get("case")
     render_fortaleza_example(expanded=selected_case == "fortaleza")
     render_stuttgart_example(expanded=selected_case == "stuttgart")
