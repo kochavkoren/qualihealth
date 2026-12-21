@@ -749,6 +749,7 @@ def render_home():
         st.markdown(tr('#### Visual identity'))
         st.write(tr('Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.'))
         st.markdown(tr('#### Related manuscript'))
+        st.write(tr('Dr. Erik Garrett is Kochav Koren’s doctoral supervisor at Duquesne University.'))
         st.markdown(tr('*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.'))
     with st.expander("Impressum"):
         st.markdown(tr('**Dr. Kochav Koren** · Creator and research lead, QUALI Health'))
