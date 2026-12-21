@@ -72,7 +72,7 @@ We plan to use the Open Science Framework (OSF) to archive dated, citable snapsh
 
 ## Related manuscript
 
-A manuscript drawing on part of this research, co-authored by Kochav Koren and Erik Garrett, is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.
+*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.
 
 ## About the project
 
