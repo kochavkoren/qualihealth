@@ -390,10 +390,11 @@ def render_downloads(records, sources, searches):
     st.header("Take the evidence with you")
     st.write(f"{len(records)} coded passages · {len(sources)} official source records · "
              f"{len(searches)} documented searches")
+    flags = {"Brazil": "🇧🇷", "Germany": "🇩🇪", "United Kingdom": "🇬🇧", "United States": "🇺🇸"}
     for country, (_, filename) in MODULES.items():
         st.caption(f"**{country} · Research provenance.** {research_provenance(country)}")
         st.download_button(
-            f"Download {country} workbook (.xlsx)", (DATA / filename).read_bytes(),
+            f"{flags[country]} Download {country} workbook (.xlsx)", (DATA / filename).read_bytes(),
             filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
         if country == "United States":
