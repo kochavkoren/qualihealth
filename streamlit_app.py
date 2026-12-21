@@ -1,10 +1,12 @@
 """QUALI Health: a question-first explorer for the public research pilot."""
 
+import json
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
@@ -170,10 +172,21 @@ SCENARIOS = {
         "Check the purpose and the legal basis. An objection to a specific research use "
         "does not necessarily apply to other uses of the record.",
     ),
-    "Start with my own question": (
+    "Health data may have leaked": (
+        "Who should explain the incident, and where can a person raise a concern?",
+        ("BR-003", "BR-017", "P-DE-014", "P-DE-021", "P-UK-021"),
+        "These are related starting records, not a complete inventory of breach duties. "
+        "The Fortaleza and Stuttgart cards link to specific breach rules and complaint routes.",
+    ),
+    "A person wants to see or correct a record": (
+        "How can the person get a copy or ask for a correction?",
+        ("BR-003", "BR-020", "P-DE-018", "P-DE-021", "P-UK-013", "P-UK-021"),
+        "A right to see a record is not necessarily a route to correct it. Check the scope and the source.",
+    ),
+    "Browse all situations": (
         "What does the public record show about this use of AI?",
         (),
-        "Start with a term or a law number. Look for the exact passage and what it leaves unanswered.",
+        "Browse the passages by jurisdiction. Look at the exact source and what it leaves unanswered.",
     ),
 }
 
@@ -197,19 +210,12 @@ def load_catalog():
     return records, sources, searches
 
 
-def filter_catalog(records, countries, query, scenario_ids=()):
+def filter_catalog(records, countries, scenario_ids=()):
     if scenario_ids:
         records = records.loc[records["working_id"].isin(scenario_ids)]
     if countries:
         patterns = "|".join(MODULES[country][0] for country in countries)
         records = records.loc[records["working_id"].str.match(patterns)]
-    for term in query.casefold().split():
-        if records.empty:
-            break
-        matches = records.apply(
-            lambda row: any(term in str(value).casefold() for value in row), axis=1
-        )
-        records = records.loc[matches.astype(bool)]
     return records
 
 
@@ -261,35 +267,19 @@ def render_record(row):
         st.link_button("Read the official source", row["official_url"])
 
 
-def render_journal(situation, question, row):
-    st.markdown("#### What would you check next?")
-    st.caption(
-        "Keep one research question, not a patient history. Do not enter names, "
-        "medical records, or private information. This note stays in this session "
-        "unless you download it."
-    )
-    step = st.text_input("Next question or source to check", key="next_check", max_chars=500)
-    if step.strip():
-        note = (
-            f"# QUALI Health research note\n\n## Situation\n{situation}\n\n"
-            f"## Starting question\n{question}\n\n"
-            f"## Evidence\n{row['working_id']} · {row['measure_or_instrument']}\n"
-            f"{row['exact_locator']}\n{row['official_url']}\n\n"
-            f"## Next check\n{step.strip()}\n"
-        )
-        st.download_button("Download research note", note, "quali-health-note.md", "text/markdown")
-
-
-def render_explorer(records):
-    country = st.selectbox("Where did it happen?", ("All four country modules", *MODULES))
-    countries = () if country == "All four country modules" else (country,)
-    scope = filter_catalog(records, countries, "")
+def render_explorer(records, defaults=None):
+    default_country, default_jurisdiction, default_situation = defaults or ("", "", "")
+    modules = ("All four country modules", *MODULES)
+    country = st.selectbox("Where did it happen?", modules, index=modules.index(default_country) if default_country in modules else 0)
+    countries = () if country == modules[0] else (country,)
+    scope = filter_catalog(records, countries)
     if countries:
         present = set(scope["jurisdiction"])
         places = JURISDICTIONS[country]
         codes = sorted(present | set(places), key=lambda code: places.get(code, code))
         jurisdiction = st.selectbox(
             TERRITORY_LABELS[country], ["", *codes],
+            index=codes.index(default_jurisdiction) + 1 if country == default_country and default_jurisdiction in codes else 0,
             format_func=lambda code: (
                 (places.get(code, code) + ("" if code in present else " · no entries yet"))
                 if code else "All jurisdictions in this module"
@@ -313,14 +303,14 @@ def render_explorer(records):
                 )
                 st.markdown(f"[Read coverage and limits]({GITHUB}/blob/main/COVERAGE.md)")
                 return
-    situation = st.selectbox("What happened?", tuple(SCENARIOS))
+    situations = tuple(SCENARIOS)
+    situation = st.selectbox("What happened?", situations, index=situations.index(default_situation) if default_situation in situations else 0)
     question, scenario_ids, cue = SCENARIOS[situation]
     st.markdown(f"**{question}**")
     st.caption(cue)
-    query = st.text_input("Search the catalog", placeholder="Try consent, HIPAA, or AB 3030")
     guided = st.checkbox("Limit to this situation’s starting records", value=bool(scenario_ids),
                         key=f"guided_{situation}", disabled=not scenario_ids)
-    found = filter_catalog(scope, (), query, scenario_ids if guided else ())
+    found = filter_catalog(scope, (), scenario_ids if guided else ())
     st.caption(f"{len(found)} of {len(records)} coded passages · preliminary catalog")
     if found.empty:
         st.info(
@@ -354,8 +344,6 @@ def render_explorer(records):
             "Download matching passages (.csv)", found.to_csv(index=False),
             "quali-health-matching-passages.csv", "text/csv",
         )
-    st.divider()
-    render_journal(situation, question, row)
 
 
 def render_downloads(records, sources, searches):
@@ -436,6 +424,71 @@ def render_logo():
         st.image(str(logo), width=176)
 
 
+# Simplified public-domain land outlines (Natural Earth, 1:110m); bundled, not fetched by the browser.
+RESEARCH_MAP_LAND = json.loads(
+    "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[145.4,-40.79],[148.29,-40.88],[147.91,-43.21],[146.05,-43.55],[145.4,-40.79]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[173.02,-40.92],[174.25,-41.35],[173.08,-43.85],[169.33,-46.64],[166.68,-46.22],[173.02,-40.92]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[174.61,-36.16],[178.52,-37.7],[175.24,-41.69],[173.82,-39.51],[174.7,-37.38],[172.64,-34.53],[174.61,-36.16]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[50.06,-13.56],[47.1,-24.94],[44.04,-24.99],[43.25,-22.06],[44.45,-16.22],[47.71,-14.59],[49.19,-12.04],[50.06,-13.56]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[143.56,-13.76],[145.37,-14.98],[146.39,-18.96],[153.14,-26.07],[152.89,-31.64],[150,-37.43],[146.32,-39.04],[140.64,-38.02],[138.21,-34.38],[136.83,-35.26],[137.81,-32.9],[135.99,-34.89],[131.33,-31.5],[118.02,-35.06],[115.03,-34.2],[115.69,-31.61],[113.34,-26.12],[114.23,-26.3],[114.15,-21.76],[120.86,-19.68],[125.69,-14.23],[129.62,-14.97],[132.36,-11.13],[136.49,-11.86],[135.5,-15],[140.22,-17.71],[142.52,-10.67],[143.56,-13.76]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[124.44,-10.14],[123.46,-10.24],[127.34,-8.4],[124.44,-10.14]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[108.62,-6.78],[115.71,-8.37],[105.37,-6.85],[106.05,-5.9],[108.62,-6.78]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[151.98,-5.48],[148.32,-5.75],[151.54,-4.17],[151.98,-5.48]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[134.14,-1.15],[135.46,-3.37],[138.33,-1.7],[144.58,-3.86],[150.69,-10.58],[144.74,-7.63],[142.63,-9.33],[137.61,-8.41],[138.67,-7.32],[137.93,-5.39],[132.98,-4.11],[131.99,-2.82],[133.7,-2.21],[130.52,-0.94],[134.14,-1.15]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[125.24,1.42],[120.18,0.24],[120.94,-1.41],[123.34,-0.62],[121.51,-1.9],[123.16,-5.34],[120.97,-2.63],[120.43,-5.53],[119.37,-5.38],[120.04,0.57],[125.24,1.42]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[128.69,1.13],[128.1,-0.9],[127.93,2.17],[128.69,1.13]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[105.82,-5.85],[102.58,-4.22],[95.29,5.48],[97.48,5.25],[103.84,0.1],[106.11,-3.06],[105.82,-5.85]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[117.88,1.83],[119,0.9],[117.81,0.78],[116.15,-4.01],[110.22,-2.93],[109.09,-0.46],[109.66,2.01],[113,3.1],[116.73,6.92],[119.18,5.41],[117.31,3.23],[117.88,1.83]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[126.38,8.41],[125.4,5.58],[123.61,7.83],[121.92,7.19],[125.41,9.76],[126.38,8.41]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[81.22,6.2],[79.87,6.76],[80.15,9.82],[81.79,7.52],[81.22,6.2]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[121.32,18.5],[122.52,17.09],[121.73,14.33],[123.95,13.78],[124.08,12.54],[120.07,14.97],[121.32,18.5]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-72.58,19.87],[-68.32,18.61],[-74.46,18.34],[-72.33,18.67],[-72.58,19.87]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[110.34,18.68],[108.63,19.37],[110.79,20.08],[110.34,18.68]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-79.68,22.77],[-74.18,20.28],[-77.76,19.86],[-81.8,22.64],[-84.97,21.9],[-79.68,22.77]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[121.18,22.79],[120.75,21.97],[120.11,23.56],[121.5,25.3],[121.18,22.79]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[15.52,38.23],[15.1,36.62],[12.43,37.61],[15.52,38.23]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[9.21,41.21],[8.81,38.91],[8.16,40.95],[9.21,41.21]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[140.98,37.14],[140.25,35.14],[135.79,33.46],[135.08,34.6],[130.99,33.89],[132,33.15],[130.2,31.42],[129.41,33.3],[132.62,35.43],[135.68,35.53],[141.37,41.38],[140.98,37.14]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[143.91,44.17],[145.54,43.26],[139.96,41.57],[141.97,45.55],[143.91,44.17]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-56.13,50.69],[-56.8,49.81],[-53.48,49.25],[-53.07,46.66],[-54.24,47.75],[-59.27,47.6],[-55.41,51.59],[-56.13,50.69]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[143.65,50.75],[144.65,48.98],[143.17,49.31],[143.51,46.14],[142.09,45.97],[142.21,54.23],[143.65,50.75]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-6.79,52.26],[-9.98,51.82],[-9.69,53.88],[-6.73,55.17],[-5.66,54.55],[-6.79,52.26]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-3.01,58.63],[-4.07,57.55],[-1.96,57.68],[-3.12,55.97],[1.68,52.74],[1.45,51.29],[-5.25,49.96],[-3.41,51.43],[-5.27,51.99],[-4.58,53.5],[-2.95,53.98],[-6.15,56.79],[-5.01,58.63],[-3.01,58.63]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-85.16,65.66],[-80.1,63.73],[-87.22,63.54],[-85.16,65.66]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-14.51,66.46],[-13.61,65.13],[-18.66,63.5],[-22.76,63.96],[-21.78,64.4],[-23.96,64.89],[-22.23,65.38],[-24.33,65.61],[-14.51,66.46]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-175.01,66.58],[-169.9,65.98],[-172.96,64.25],[-178.69,66.11],[-180,64.98],[-180,68.96],[-175.01,66.58]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-90.55,69.5],[-87.35,67.2],[-85.52,69.88],[-82.62,69.66],[-81.26,67.6],[-85.77,66.56],[-93.16,62.02],[-94.68,58.95],[-92.3,57.09],[-82.27,55.15],[-79.91,51.21],[-78.6,52.56],[-79.83,54.67],[-76.54,56.53],[-78.52,58.8],[-77.34,59.85],[-78.11,62.32],[-73.84,62.44],[-69.59,61.06],[-69.29,58.96],[-67.65,58.21],[-64.58,60.34],[-61.8,56.34],[-57.33,54.63],[-55.68,52.15],[-60.03,50.24],[-66.4,50.23],[-71.1,46.82],[-65.06,49.23],[-64.47,46.24],[-61.52,45.88],[-60.52,47.01],[-59.8,45.92],[-65.36,43.55],[-66.16,44.47],[-64.43,45.29],[-67.14,45.14],[-70.69,43.03],[-69.97,41.64],[-75.53,39.5],[-75.94,37.22],[-76.35,39.15],[-75.73,35.55],[-81.34,31.44],[-80.38,25.21],[-84.1,30.09],[-93.85,29.71],[-96.59,28.31],[-97.87,22.44],[-96.29,19.32],[-92.04,18.7],[-90.28,21],[-87.05,21.54],[-88.93,15.89],[-83.41,15.27],[-83.81,11.1],[-81.44,8.79],[-76.84,8.64],[-71.75,12.44],[-71.7,9.07],[-69.94,12.16],[-68.19,10.55],[-61.88,10.72],[-62.39,9.95],[-57.15,5.97],[-51.32,4.2],[-50.39,-0.08],[-44.91,-1.55],[-44.58,-2.69],[-39.98,-2.87],[-35.6,-5.15],[-34.73,-7.34],[-38.67,-13.06],[-40.94,-21.94],[-47.65,-24.89],[-48.89,-28.67],[-53.81,-34.4],[-58.43,-33.91],[-56.79,-36.9],[-59.23,-38.72],[-62.34,-38.83],[-62.75,-41.03],[-65.12,-41.06],[-63.46,-42.56],[-67.29,-45.55],[-65.99,-48.13],[-69.14,-50.73],[-68.15,-52.35],[-71.01,-53.83],[-74.95,-52.26],[-75.61,-48.67],[-74.13,-46.94],[-75.64,-46.65],[-72.72,-42.38],[-74.33,-43.22],[-71.44,-32.42],[-70.16,-19.76],[-71.46,-17.36],[-76.01,-14.65],[-81.25,-6.14],[-79.77,-2.66],[-80.93,-1.06],[-77.13,3.85],[-78.18,8.32],[-79.56,8.93],[-80.89,7.22],[-85.66,9.93],[-87.49,13.3],[-103.5,18.29],[-105.49,19.95],[-106.03,22.77],[-114.78,31.8],[-109.43,23.19],[-112.18,24.74],[-117.3,33.05],[-120.62,34.61],[-124.4,40.31],[-124.69,48.18],[-122.59,47.1],[-122.84,49],[-127.44,50.83],[-134.08,58.12],[-147.11,60.88],[-151.72,59.16],[-150.62,61.28],[-158.43,55.99],[-164.79,54.4],[-157.04,58.92],[-161.97,58.67],[-166.12,61.5],[-160.78,64.79],[-168.11,65.67],[-161.68,66.12],[-166.76,68.36],[-156.58,71.36],[-136.5,68.9],[-128.14,70.48],[-108.88,67.38],[-106.15,68.8],[-101.45,67.65],[-97.67,68.58],[-96.13,67.29],[-94.23,69.07],[-96.47,70.09],[-95.21,71.92],[-90.55,69.5]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-114.17,73.12],[-108.19,71.65],[-108.4,73.09],[-106.52,73.08],[-101.09,69.58],[-113.31,68.54],[-117.34,69.96],[-112.42,70.37],[-119.4,71.56],[-114.17,73.12]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-86.56,73.16],[-82.32,73.75],[-80.75,72.06],[-72.24,71.56],[-66.97,69.19],[-68.81,68.72],[-61.85,66.86],[-63.92,65],[-68.02,66.26],[-64.67,63.39],[-68.78,63.75],[-66.17,61.93],[-74.83,64.68],[-77.71,64.23],[-77.9,65.31],[-73.96,65.45],[-72.93,67.73],[-78.96,70.17],[-89.89,71.22],[-89.44,73.13],[-85.83,73.8],[-86.56,73.16]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-100.36,73.84],[-97.38,73.76],[-96.72,71.66],[-102.5,72.51],[-100.44,72.71],[-101.54,73.36],[-100.36,73.84]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-93.2,72.77],[-95.41,72.06],[-96.02,73.44],[-90.51,73.86],[-93.2,72.77]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-120.46,71.4],[-125.93,71.87],[-123.94,73.68],[-124.92,74.29],[-115.51,73.48],[-120.46,71.4]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-98.5,76.72],[-98.16,75],[-102.5,75.56],[-98.5,76.72]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-108.21,76.2],[-105.7,75.48],[-112.22,74.42],[-117.71,75.22],[-115.4,76.48],[-108.21,76.2]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[57.54,70.72],[51.46,72.01],[55.63,75.08],[68.85,76.54],[58.48,74.31],[55.42,72.37],[57.54,70.72]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-94.68,77.1],[-79.83,74.92],[-89.76,74.52],[-97.12,76.75],[-94.68,77.1]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[106.97,76.97],[114.13,75.85],[109.4,74.18],[126.98,73.57],[131.29,70.79],[132.25,71.84],[139.87,71.49],[139.15,72.42],[140.47,72.85],[169.58,68.69],[170.45,70.1],[175.72,69.88],[180,68.96],[180,64.98],[177.41,64.61],[179.23,62.3],[170.33,59.88],[163.54,59.87],[162.02,58.24],[163.19,57.62],[162.12,54.86],[156.79,51.01],[155.91,56.77],[164.47,62.55],[160.12,60.54],[159.3,61.77],[156.72,61.43],[154.22,59.76],[155.04,59.15],[142.2,59.04],[135.13,54.73],[139.9,54.19],[141.38,52.24],[138.22,46.31],[127.53,39.76],[129.09,35.08],[126.49,34.39],[126.86,36.89],[124.71,38.11],[125.32,39.55],[121.05,38.9],[121.64,40.95],[118.04,39.2],[118.91,37.45],[122.36,37.45],[119.15,34.91],[121.91,31.69],[121.68,28.23],[115.89,22.78],[110.44,20.34],[108.52,21.72],[105.88,19.75],[109.34,13.43],[109.2,11.67],[105.16,8.6],[100.1,13.41],[99.22,9.24],[102.96,5.52],[104.23,1.29],[101.39,2.76],[98.34,7.79],[97.16,16.93],[94.19,16.04],[94.32,18.21],[91.42,22.77],[86.98,21.5],[80.32,15.9],[79.86,10.36],[77.54,7.97],[73.53,15.99],[72.63,21.36],[70.47,20.88],[66.37,25.43],[57.4,25.74],[56.49,27.14],[54.72,26.48],[51.52,27.87],[50.12,30.15],[47.97,29.98],[51.79,24.02],[54.01,24.12],[56.36,26.4],[56.85,24.24],[59.81,22.31],[55.27,17.23],[43.48,12.64],[42.65,16.77],[34.63,28.06],[34.92,29.5],[33.92,27.65],[32.42,29.85],[37.48,18.61],[42.72,11.74],[44.61,10.44],[51.11,12.02],[51.05,10.64],[47.74,4.22],[39.2,-4.68],[40.78,-14.69],[34.79,-19.78],[35.61,-23.71],[32.57,-25.73],[32.2,-28.75],[25.78,-33.94],[18.38,-34.14],[11.79,-18.07],[13.69,-10.73],[11.92,-5.04],[8.8,-1.11],[9.4,3.73],[5.9,4.26],[4.33,6.27],[-9,4.83],[-16.61,12.17],[-17.62,14.73],[-16.15,18.11],[-16.97,21.89],[-5.93,35.76],[-2.17,35.17],[9.51,37.35],[11.1,36.9],[10.34,33.79],[19.09,30.27],[21.54,32.84],[33.77,30.97],[36.16,36.65],[27.64,36.66],[26.17,39.46],[33.51,42.02],[38.35,40.95],[41.7,41.96],[36.68,45.24],[39.12,47.26],[34.96,46.27],[36.33,45.11],[33.88,44.36],[32.45,45.33],[33.3,46.08],[30.75,46.58],[27.67,42.58],[28.81,41.05],[22.63,40.26],[24.04,37.66],[22.49,36.41],[19.54,41.72],[13.14,45.74],[12.59,44.09],[18.48,40.17],[16.87,40.44],[16.1,37.99],[15.41,40.05],[8.89,44.37],[3.1,43.08],[-2.15,36.67],[-8.9,36.87],[-9.39,43.03],[-1.38,44.02],[-1.19,46.01],[-4.59,48.68],[-1.62,48.64],[-1.93,49.78],[8.12,53.53],[8.54,57.11],[10.58,57.73],[9.65,55.47],[10.94,54.01],[19.66,54.43],[21.27,55.19],[21.58,57.41],[24.12,57.03],[23.34,59.19],[29.12,60.03],[21.32,60.72],[21.54,63.19],[25.4,65.11],[22.18,65.72],[17.85,62.75],[17.12,61.34],[18.79,60.08],[15.88,56.1],[12.94,55.36],[10.36,59.47],[5.67,58.59],[4.99,61.97],[14.76,67.81],[24.55,71.03],[28.17,71.19],[41.06,67.46],[38.38,66],[33.18,66.63],[37.01,63.85],[37.18,65.14],[39.59,64.52],[42.09,66.48],[43.95,66.07],[43.45,68.57],[46.25,68.25],[46.35,66.67],[53.72,68.86],[59.94,68.28],[60.55,69.85],[68.51,68.09],[66.69,71.03],[69.2,72.84],[72.59,72.78],[71.85,71.41],[73.67,68.41],[71.28,66.32],[72.42,66.17],[75.05,67.76],[73.1,71.45],[74.66,72.83],[76.36,71.15],[77.58,72.27],[81.5,71.75],[80.51,73.65],[86.82,73.94],[86.01,74.46],[87.17,75.12],[104.35,77.7],[106.97,76.97]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[105.08,78.31],[99.44,77.92],[102.09,79.35],[105.08,78.31]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[18.25,79.7],[21.54,78.96],[15.91,76.77],[10.44,79.65],[18.25,79.7]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[25.45,80.41],[27.41,80.06],[17.37,80.32],[25.45,80.41]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[99.94,78.88],[91.18,80.34],[95.94,81.25],[99.94,78.88]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-87.02,79.66],[-85.81,79.34],[-90.8,78.22],[-96.71,80.16],[-92.41,81.26],[-87.02,79.66]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-68.5,83.11],[-61.85,82.63],[-76.91,79.32],[-75.39,78.53],[-80.56,76.18],[-89.49,76.47],[-88.26,77.9],[-84.98,77.54],[-87.96,78.37],[-85.09,79.35],[-86.93,80.25],[-81.85,80.46],[-91.59,81.89],[-68.5,83.11]]]}},{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-27.1,83.52],[-20.85,82.73],[-31.9,82.2],[-12.21,81.29],[-20.05,80.18],[-17.73,80.13],[-19.7,78.75],[-18.47,76.99],[-21.68,76.63],[-19.83,76.1],[-20.67,75.16],[-19.37,74.3],[-23.57,73.31],[-22.3,72.18],[-24.79,72.33],[-21.75,70.66],[-25.54,71.43],[-26.36,70.23],[-22.35,70.13],[-39.81,65.46],[-42.82,62.68],[-43.38,60.1],[-48.26,60.86],[-51.63,63.63],[-53.97,67.19],[-50.87,69.93],[-54.68,69.61],[-54.36,70.82],[-51.39,70.57],[-55.83,71.65],[-54.72,72.59],[-58.59,75.52],[-68.5,76.06],[-71.4,77.01],[-66.76,77.38],[-73.3,78.04],[-65.71,79.39],[-68.02,80.12],[-62.65,81.77],[-44.52,81.66],[-46.76,82.63],[-27.1,83.52]]]}}]}"
+)
+
+
+def render_research_entry(records):
+    st.header("What’s your case?")
+    st.info(
+        "**No personal health information. No IP tracking by this app.** "
+        "There is nothing to type or upload. Your selections only filter public documents. "
+        "The map does not use your location."
+    )
+    situation = st.selectbox("Choose a situation", tuple(SCENARIOS), index=None, placeholder="Select a situation")
+    points = [
+        {"country": "United States", "lon": -100, "lat": 37},
+        {"country": "Brazil", "lon": -52, "lat": -13},
+        {"country": "United Kingdom", "lon": -4, "lat": 55},
+        {"country": "Germany", "lon": 12, "lat": 49},
+    ]
+    map_chart = pdk.Deck(
+        layers=[
+            pdk.Layer("GeoJsonLayer", RESEARCH_MAP_LAND, id="land_outlines", pickable=False,
+                      filled=True, stroked=False, get_fill_color=[221, 232, 245, 255]),
+            pdk.Layer("ScatterplotLayer", points, id="country_modules", pickable=True,
+                      get_position="[lon, lat]", get_fill_color=[26, 91, 177, 220],
+                      get_radius=200000, radius_min_pixels=12, radius_max_pixels=16),
+        ],
+        initial_view_state=pdk.ViewState(latitude=22, longitude=-46, zoom=0.85),
+        map_provider=None,
+        map_style=None,
+        tooltip={"text": "{country}"},
+    )
+    st.caption("Choose a country on the map or from the list. The dots show research modules, not individual cases.")
+    event = st.pydeck_chart(
+        map_chart, height=255, on_select="rerun", key="research_map",
+        alt="Map of four research modules: Brazil, Germany, United Kingdom, and United States. The same options are in the list below.",
+    )
+    st.caption("Land outlines: [Natural Earth](https://www.naturalearthdata.com/).")
+    marker = event.selection.objects.get("country_modules", [])
+    mapped = marker[0].get("country", "") if marker else ""
+    modules = ("All four country modules", *MODULES)
+    country = st.selectbox(
+        "Choose a country", modules,
+        index=modules.index(mapped) if mapped in modules else 0,
+        key=f"research_country_{mapped}",
+    )
+    jurisdiction = ""
+    if country in MODULES:
+        places = JURISDICTIONS[country]
+        present = set(filter_catalog(records, (country,))["jurisdiction"])
+        codes = sorted(present | set(places), key=lambda code: places.get(code, code))
+        jurisdiction = st.selectbox(
+            TERRITORY_LABELS[country], ("", *codes),
+            format_func=lambda code: (
+                (places.get(code, code) + ("" if code in present else " · no entries yet"))
+                if code else "All jurisdictions in this module"
+            ),
+            key=f"research_jurisdiction_{country}",
+        )
+    if st.button("Search public records", type="primary", disabled=situation is None):
+        st.session_state["research_filters"] = (country, jurisdiction, situation)
+        st.switch_page(protections_page, query_params={"view": "search"})
+
+
 def render_home():
     st.set_page_config(page_title="Who bears the burden of AI in health? | QUALI Health", layout="centered")
     render_logo()
@@ -490,6 +543,8 @@ def render_home():
         st.markdown("#### Related manuscript")
         st.markdown("*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.")
     records, sources, searches = load_catalog()
+    render_research_entry(records)
+    st.divider()
     downloads, method = st.tabs(("Download data", "Read the method"))
     with downloads:
         render_downloads(records, sources, searches)
@@ -539,7 +594,7 @@ def render_fortaleza_example(*, expanded=False):
             "or a route for raising a concern does not exist."
         )
         st.caption(
-            "To find the state passage below, select Brazil, then Ceará. Choose “Start with my own question” "
+            "To find the state passage below, select Brazil, then Ceará. Choose “Browse all situations” "
             "to see the general AI rule. Article 48 is linked here for this example, not presented as a newly coded catalog entry."
         )
 
@@ -604,12 +659,19 @@ def render_protections():
         "Start with what happened and where. Follow the public record to see what it explains and what it leaves open."
     )
     st.caption("The catalog shows what the public record says, not what happened to you or what applies to every case.")
+    st.caption("Your choices only filter public sources. This app does not ask for personal health information or track IP addresses.")
     selected_case = st.query_params.get("case")
+    defaults = st.session_state.get("research_filters") if st.query_params.get("view") == "search" else None
+    records, _, _ = load_catalog()
+    if defaults:
+        st.header("Explore matching public records")
+        render_explorer(records, defaults)
+        st.divider()
     render_fortaleza_example(expanded=selected_case == "fortaleza")
     render_stuttgart_example(expanded=selected_case == "stuttgart")
     render_comparison()
-    records, _, _ = load_catalog()
-    render_explorer(records)
+    if not defaults:
+        render_explorer(records)
     render_footer()
 
 
@@ -620,6 +682,10 @@ def render_footer():
         "legal inventory or legal advice. No patient records are included."
     )
     st.caption("Repository documentation was inspired by [Fürst, Breuer, and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).")
+    st.caption(
+        "The app does not log or use visitor IP addresses. Hosting infrastructure handles the "
+        "technical connection separately from the app."
+    )
     st.markdown(f"[View the project on GitHub]({GITHUB})")
 
 
