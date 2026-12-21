@@ -1,5 +1,7 @@
 # QUALI Health
 
+Compare what public rules say you can know, refuse, or challenge when AI is used in health.
+
 <img src="docs/assets/quali-health-logo.svg" alt="QUALI Health" width="420">
 
 **How real is AI’s presence in your experience of health?**
