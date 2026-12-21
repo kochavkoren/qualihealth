@@ -484,14 +484,15 @@ def render_fortaleza_example():
             "in a file that was passed around. You now have to explain something about your health "
             "that you had chosen not to share at work."
         )
-        st.markdown("#### Follow what happened to the data")
-        st.write(
-            "What stayed on the smartwatch, and what did the clinic keep? Did a person review the "
-            "AI-drafted summary? Which records were exposed, who is responsible for telling you, "
-            "and how can you see or correct what the clinic holds? The AI use and the security breach "
-            "raise different questions; one does not establish the cause of the other."
+        st.markdown("#### What can I ask the clinic?")
+        st.markdown(
+            "- Which of my records were exposed, and who can tell me what happened?\n"
+            "- Did anyone review the AI-generated summary before it went into my record?\n"
+            "- How can I see the summary and ask for a correction?"
         )
-        st.markdown("#### Read the state and federal layers separately")
+        st.caption("The use of AI and the security breach raise different questions. One does not establish the cause of the other.")
+        st.markdown("#### What does the public record say?")
+        st.write("Read the state and federal sources separately. Neither tells you what happened in this fictional case.")
         st.markdown(
             "**Ceará.** [Law No. 17,611/2021, arts. 2–3](https://www2.al.ce.gov.br/legislativo/legislacao5/leis2021/17611.htm) "
             "sets general AI requirements about privacy, control over supplied data, and human oversight. "
