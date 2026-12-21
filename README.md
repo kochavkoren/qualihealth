@@ -40,4 +40,8 @@ These are provisional research records, not a comprehensive legal inventory or l
 
 [Read the codebook](CODEBOOK.md) · [See the coverage](COVERAGE.md) · [Suggest a correction](CONTRIBUTING.md) · [Review changes](CHANGELOG.md)
 
-We draw our documentation approach from Fürst, Breuer, and colleagues’ [*A Format of Its Own*](https://doi.org/10.17645/mac.13581). The categories and exercises are our application to health AI policy. We do not include patient records.
+### Methodological acknowledgment
+
+Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer (Center for Advanced Internet Studies, CAIS), Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.
+
+We do not include patient records.

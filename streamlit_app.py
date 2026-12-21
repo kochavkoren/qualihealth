@@ -214,6 +214,8 @@ def render_method():
         "2. **Check the passage.** Follow the exact locator, status, date, and scope.\n"
         "3. **Revisit the question.** Note what the source leaves open and what to check next."
     )
+    st.markdown("#### Methodological acknowledgment")
+    st.markdown("Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer (Center for Advanced Internet Studies, CAIS), Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.")
     st.info("A missing entry does not show that a jurisdiction has no rule.")
     st.markdown(
         f"[Codebook]({GITHUB}/blob/main/CODEBOOK.md) · "
@@ -243,6 +245,7 @@ def main():
         "Provisional coding. Independent second review is pending. Not a comprehensive "
         "legal inventory or legal advice. No patient records are included."
     )
+    st.caption("Repository documentation was inspired by [Fürst, Breuer (CAIS), and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).")
     st.markdown(f"[View the project on GitHub]({GITHUB})")
 
 
