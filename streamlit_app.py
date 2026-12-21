@@ -437,9 +437,13 @@ def render_logo():
 
 
 def render_home():
-    st.set_page_config(page_title="Who can find and use AI safeguards? | QUALI Health")
+    st.set_page_config(page_title="Who bears the burden of AI in health? | QUALI Health")
     render_logo()
-    st.title("Who can find and use AI safeguards?")
+    st.title("Who bears the burden of AI in health?")
+    st.markdown(
+        "When AI shapes a health record, a recommendation, or a decision, who has to find out "
+        "what happened and work out how to challenge it?"
+    )
     st.markdown(
         "**QUALI Health** is an open research project about whether people can understand and use "
         "public protections when AI enters their experience of health. AI literacy is also a public "
