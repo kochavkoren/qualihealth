@@ -1,6 +1,7 @@
 """QUALI Health: a question-first explorer for the public research pilot."""
 
 import json
+from base64 import b64encode
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -458,12 +459,11 @@ def render_method():
 
 
 def render_logo():
-    mark = MARK.read_text(encoding="utf-8").replace(
-        '<svg ', '<svg width="52" height="52" focusable="false" ', 1
-    )
+    mark = b64encode(MARK.read_bytes()).decode("ascii")
     st.html(
         '<div style="display:flex;align-items:center;gap:0.65rem;max-width:100%;">'
-        f'<span aria-hidden="true" style="display:flex;flex:0 0 52px;">{mark}</span>'
+        f'<img src="data:image/svg+xml;base64,{mark}" width="52" height="52" alt="" '
+        'style="flex:0 0 52px;display:block;">'
         '<span style="color:#0B2448;font-size:clamp(1.8rem,6vw,2.6rem);'
         'font-weight:750;line-height:1.15;user-select:text;">QUALI Health</span>'
         '</div>'
