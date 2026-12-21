@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 132" width="520" height="132" role="img" aria-label="QUALI Health">
+<rect width="520" height="132" rx="21" fill="#F2F8FF"/>
+<g transform="translate(21 13) scale(.83)"><g>
+  <rect x="18" y="18" width="92" height="92" rx="7" fill="#2679CD" transform="rotate(45 64 64)"/>
+  <rect x="15" y="15" width="98" height="98" rx="7" fill="#72BDF2" fill-opacity=".79" transform="rotate(22.5 64 64)"/>
+  <rect x="16" y="16" width="96" height="96" rx="6" fill="#C6E7FF" fill-opacity=".74"/>
+  <rect x="15" y="15" width="98" height="98" rx="7" fill="#A1C7F0" fill-opacity=".68" transform="rotate(-22.5 64 64)"/>
+  <path d="M78 103a38 38 0 1 1 24-35v53H79V69a17 17 0 1 0-17 17h16z" fill="#0B2448"/>
+  <path d="M64 53c9 0 16 7 16 16v16H64a16 16 0 1 1 0-32z" fill="#309CF2"/>
+</g></g>
+<text x="145" y="86" fill="#0B2448" font-family="system-ui, Segoe UI, sans-serif" font-size="54" font-weight="780" letter-spacing="-1.5">QUALI <tspan fill="#1A5BB1" font-weight="650">Health</tspan></text>
+</svg>

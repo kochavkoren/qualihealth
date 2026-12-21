@@ -1,5 +1,7 @@
 # QUALI Health
 
+<img src="docs/assets/quali-health-logo.svg" alt="QUALI Health" width="420">
+
 Before we ask patients to trust AI, ask what the institution lets them know, question, or challenge. Call a system an “assistant,” and attention turns to the help it offers. What judgment does that name leave out?
 
 QUALI Health is a public record of rules and guidance on AI in healthcare. Start with a country, then follow a coded passage back to the source that supports it.
