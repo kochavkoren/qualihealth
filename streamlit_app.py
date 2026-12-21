@@ -204,6 +204,8 @@ def render_downloads(records, sources, searches):
 
 def render_method():
     st.header("How we read the public record")
+    st.markdown("#### A phenomenological starting point")
+    st.markdown("QUALI Health takes a phenomenological starting point: how does AI become present in a person’s lived experience of health? A person may notice it immediately, discover it later, or never know whether it shaped a record or recommendation. The catalog documents what public rules say; it does not establish what any person experienced.")
     st.markdown(
         f"This interface adapts Kochav Koren’s [*Manual Analógico do Planejamento em UX*]({BOOK}). "
         "It starts with an encounter, follows the relations it puts in play, and makes room "
@@ -215,6 +217,8 @@ def render_method():
         "2. **Check the passage.** Follow the exact locator, status, date, and scope.\n"
         "3. **Revisit the question.** Note what the source leaves open and what to check next."
     )
+    st.markdown("#### About the project")
+    st.markdown("Created by Kochav Koren, doctoral researcher at Duquesne University and postdoctoral researcher at the Pontifical Catholic University of São Paulo (PUC-SP). These are the author’s affiliations, not a claim of institutional sponsorship or endorsement.")
     st.markdown("#### Methodological acknowledgment")
     st.markdown("Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer (Center for Advanced Internet Studies, CAIS), Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.")
     st.info("A missing entry does not show that a jurisdiction has no rule.")

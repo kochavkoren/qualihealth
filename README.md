@@ -40,6 +40,14 @@ These are provisional research records, not a comprehensive legal inventory or l
 
 **Compare without mistaking silence for absence.** Ask the same question of two sources: do they describe a way for a patient to reach a person after receiving an AI-generated message? Record whether the passage answers the question, is silent, or has not yet been checked. Do not infer that a patient has no such option just because one document does not mention it.
 
+## About the project
+
+Created by Kochav Koren, doctoral researcher at Duquesne University and postdoctoral researcher at the Pontifical Catholic University of São Paulo (PUC-SP). These are the author’s affiliations, not a claim of institutional sponsorship or endorsement.
+
+### A phenomenological starting point
+
+QUALI Health takes a phenomenological starting point: how does AI become present in a person’s lived experience of health? A person may notice it immediately, discover it later, or never know whether it shaped a record or recommendation. The catalog documents what public rules say; it does not establish what any person experienced.
+
 ## How we document the work
 
 [Read the codebook](CODEBOOK.md) · [See the coverage](COVERAGE.md) · [Suggest a correction](CONTRIBUTING.md) · [Review changes](CHANGELOG.md)
