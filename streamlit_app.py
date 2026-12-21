@@ -561,7 +561,7 @@ def render_home():
     with st.expander("Press"):
         st.markdown(
             "For media enquiries and interviews about QUALI Health, contact Kochav Koren: "
-            "[kochavnobre@gmail.com](mailto:kochavnobre@gmail.com)."
+            "[kochavkoren@gmail.com](mailto:kochavkoren@gmail.com)."
         )
         st.caption("This opens your email app. No press enquiry is submitted through this site.")
     records, sources, searches = load_catalog()
@@ -709,6 +709,7 @@ def render_footer():
         "technical connection separately from the app."
     )
     st.markdown(f"[View the project on GitHub]({GITHUB})")
+    st.caption("🌉 Proudly built in Pittsburgh by Kochav Koren.")
 
 
 if __name__ == "__main__":
