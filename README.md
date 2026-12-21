@@ -1,6 +1,6 @@
 # QUALI Health
 
-Compare what public rules say you can know, refuse, or challenge when AI is used in health.
+QUALI Health is a public research project by Kochav Koren on AI governance in health. Compare what public rules say you can know, refuse, or challenge in Brazil, Germany, the United Kingdom, and the United States.
 
 <img src="docs/assets/quali-health-logo.svg" alt="QUALI Health" width="420">
 

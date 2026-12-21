@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use QUALI Health in your research, please cite the project and specify the repository revision or release you used."
+title: "QUALI Health"
+authors:
+  - given-names: Kochav
+    family-names: Koren
+abstract: "A public research pilot comparing AI governance and patient-facing safeguards in health across Brazil, Germany, the United Kingdom, and the United States."
+repository-code: "https://github.com/kochavkoren/qualihealth"
+url: "https://qualihealth.app/"
+keywords:
+  - AI governance
+  - health policy
+  - patient safeguards
+  - comparative public policy
