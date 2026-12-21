@@ -539,6 +539,11 @@ def render_research_entry(records):
 def apply_comparison_theme():
     st.html("""
         <style>
+        .st-key-home_primary_title {
+            background: #F1F2F4;
+            border-radius: 0.9rem;
+            padding: 0.75rem 1rem;
+        }
         .st-key-case_fortaleza, .st-key-case_stuttgart,
         .st-key-policy_comparison, .st-key-case_comparison {
             background: #F0F6FF;
@@ -620,7 +625,8 @@ def render_home():
     )
     render_logo()
     apply_comparison_theme()
-    st.title("Who bears the burden of AI in health?")
+    with st.container(key="home_primary_title"):
+        st.title("Who bears the burden of AI in health?")
     st.write(
         "When AI shapes a health record, a recommendation, or a decision, who has to find out "
         "what happened and work out how to challenge it?"
