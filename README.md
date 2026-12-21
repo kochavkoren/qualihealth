@@ -2,7 +2,7 @@
 
 <img src="docs/assets/quali-health-logo.svg" alt="QUALI Health" width="420">
 
-****How real is AI’s presence in your experience of health?**?**
+**How real is AI’s presence in your experience of health?**
 
 You feel a pain that won’t go away. Before you speak to anyone, a health app asks what you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?
 
