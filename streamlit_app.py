@@ -760,6 +760,7 @@ def render_home():
         st.markdown(tr('**Fortaleza:** {0} · [Original photo]({1}) · Public domain', *CITY_PHOTOS["fortaleza"][1:]))
         st.markdown(tr('**Stuttgart:** {0} · [Original photo]({1}) · Public domain', *CITY_PHOTOS["stuttgart"][1:]))
         st.caption(tr('The photographs are cropped for the cards.'))
+        st.caption(tr('Thank you to Pascal Moulin and Jorge1767 for making their photographs available to everyone.'))
     render_research_entry(records)
     st.divider()
     downloads, method = st.tabs((tr('Download data'), tr('Read the method')))
