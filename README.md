@@ -48,6 +48,8 @@ Created by Kochav Koren, doctoral researcher at Duquesne University and postdoct
 
 QUALI Health takes a phenomenological starting point: how does AI become present in a person’s lived experience of health? A person may notice it immediately, discover it later, or never know whether it shaped a record or recommendation. The catalog documents what public rules say; it does not establish what any person experienced.
 
+Kochav Koren acknowledges [Michael Hanke](https://sigaa.ufrn.br/sigaa/public/programa/noticias_desc.jsf?id=4893&lc=en_US&noticia=185702626), his former doctoral adviser at UFRN, whose teaching in social phenomenology and interpretation of Alfred Schutz helped shape this approach to lived experience.
+
 ## How we document the work
 
 [Read the codebook](CODEBOOK.md) · [See the coverage](COVERAGE.md) · [Suggest a correction](CONTRIBUTING.md) · [Review changes](CHANGELOG.md)
