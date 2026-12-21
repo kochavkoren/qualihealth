@@ -447,6 +447,9 @@ def render_home():
     st.caption("QUALI Health · A public research pilot by Kochav Koren")
     records, sources, searches = load_catalog()
     st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
+    st.markdown("### Where QUALI Health began")
+    st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
+    st.write("Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.")
     downloads, method = st.tabs(("Download data", "Read the method"))
     with downloads:
         render_downloads(records, sources, searches)

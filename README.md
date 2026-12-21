@@ -48,6 +48,12 @@ Germany is the pilot’s only EU member-state case. EU-level instruments are a s
 
 **Compare without mistaking silence for absence.** Ask the same question of two sources: do they describe a way for a patient to reach a person after receiving an AI-generated message? Record whether the passage answers the question, is silent, or has not yet been checked. Do not infer that a patient has no such option just because one document does not mention it.
 
+## Where QUALI Health began
+
+QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?
+
+Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.
+
 ## About the project
 
 **United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.
