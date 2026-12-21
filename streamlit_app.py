@@ -634,7 +634,7 @@ def render_policy_comparison(records):
 
 def render_home():
     st.set_page_config(
-        page_title=tr('Who bears the burden of AI in health? | QUALI Health'), page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
+        page_title=tr('Who bears the burden of AI in health? | QUALI Health'), page_icon=MARK.read_text(encoding="utf-8"),
     )
     render_logo()
     apply_comparison_theme()
@@ -782,7 +782,7 @@ def render_comparison():
 
 def render_protections():
     st.set_page_config(
-        page_title=tr('What protections apply where you live? | QUALI Health'), page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
+        page_title=tr('What protections apply where you live? | QUALI Health'), page_icon=MARK.read_text(encoding="utf-8"),
     )
     render_logo()
     apply_comparison_theme()
@@ -824,7 +824,7 @@ def render_footer():
 
 
 if __name__ == "__main__":
-    st.set_page_config(layout="wide")
+    st.set_page_config(layout="centered")
     home_page = st.Page(render_home, title="QUALI Health", default=True)
     protections_page = st.Page(render_protections, title=tr("Explore protections"), url_path="protections")
     st.navigation([home_page, protections_page], position="hidden").run()
