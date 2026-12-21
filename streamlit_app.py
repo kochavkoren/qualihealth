@@ -450,6 +450,9 @@ def render_home():
     st.markdown("### Where QUALI Health began")
     st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
     st.write("Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.")
+    st.markdown("### How this site and its research were made")
+    st.write("This website’s design, code, and text were produced with AI under Kochav Koren’s supervision. Koren set the research question and editorial direction, drawing on his own experience of listening. How the site was built is separate from how the policy research was done.")
+    st.markdown("**Policy research:** The United States and Brazil modules were researched without AI assistance, as reported by Koren. The United Kingdom and Germany modules used AI assistance. Where the role of AI was not recorded for a particular entry, the record says so.")
     downloads, method = st.tabs(("Download data", "Read the method"))
     with downloads:
         render_downloads(records, sources, searches)
