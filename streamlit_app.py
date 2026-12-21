@@ -437,21 +437,25 @@ def render_logo():
 
 
 def render_home():
-    st.set_page_config(page_title="How real is AI’s presence in your experience of health? | QUALI Health")
+    st.set_page_config(page_title="Who can find and use AI safeguards? | QUALI Health")
     render_logo()
-    st.title("How real is AI’s presence in your experience of health?")
-    st.markdown("**QUALI Health** is an open research project about how AI enters your experience of health. We start with what a person notices, what they only discover later, and what changes for them. Then we turn to public policies to ask what people can know, refuse, or challenge.")
-    st.markdown("You feel a pain that won’t go away. Before you speak to anyone, a health app asks what you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?")
-    st.markdown("Follow what AI did, from the first question to any note, recommendation, or decision that followed. Then see what public rules say you can know, refuse, or challenge where you live.")
-    st.text("Explore where AI enters everyday experiences of health and what public policies say you can know, refuse, or challenge where you live.")
+    st.title("Who can find and use AI safeguards?")
+    st.markdown(
+        "**QUALI Health** is an open research project about whether people can understand and use "
+        "public protections when AI enters their experience of health. AI literacy is also a public "
+        "responsibility: institutions should make clear what AI did, who is accountable, and where a person can turn."
+    )
+    st.header("How real is AI’s presence in your experience of health?")
+    st.markdown(
+        "You feel a pain that won’t go away. Before you speak to anyone, a health app asks what "
+        "you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?"
+    )
+    st.markdown(
+        "Follow what AI did, from the first question to any note, recommendation, or decision that followed. "
+        "Then see what public rules say you can know, refuse, or challenge where you live."
+    )
     st.caption("QUALI Health · A public research pilot by Kochav Koren")
     records, sources, searches = load_catalog()
-    st.markdown("### Who can find and use AI safeguards?")
-    st.write(
-        "A safeguard is not equally accessible if some people can find and use it and others cannot. "
-        "AI literacy is also a public responsibility. Institutions should make it clear what AI did, "
-        "who is accountable, and where a person can turn."
-    )
     st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
     st.markdown("### Where QUALI Health began")
     st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
