@@ -539,7 +539,7 @@ def render_research_entry(records):
 def apply_comparison_theme():
     st.html("""
         <style>
-        .st-key-home_primary_title {
+        .st-key-home_primary_title, .st-key-site_footer {
             background: #F1F2F4;
             border-radius: 0.9rem;
             padding: 0.75rem 1rem;
@@ -839,17 +839,18 @@ def render_protections():
 
 def render_footer():
     st.divider()
-    st.caption(
-        "Provisional coding. Independent second review is pending. Not a comprehensive "
-        "legal inventory or legal advice. No patient records are included."
-    )
-    st.caption("Repository documentation was inspired by [Fürst, Breuer, and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).")
-    st.caption(
-        "The app does not log or use visitor IP addresses. Hosting infrastructure handles the "
-        "technical connection separately from the app."
-    )
-    st.markdown(f"[View the project on GitHub]({GITHUB})")
-    st.caption("Dr. Kochav Koren · Feito com afeto em Pittsburgh 🌉 ❤️")
+    with st.container(key="site_footer"):
+        st.caption(
+            "Provisional coding. Independent second review is pending. Not a comprehensive "
+            "legal inventory or legal advice. No patient records are included."
+        )
+        st.caption("Repository documentation was inspired by [Fürst, Breuer, and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).")
+        st.caption(
+            "The app does not log or use visitor IP addresses. Hosting infrastructure handles the "
+            "technical connection separately from the app."
+        )
+        st.markdown(f"[View the project on GitHub]({GITHUB})")
+        st.caption("Dr. Kochav Koren · Feito com afeto em Pittsburgh 🌉 ❤️")
 
 
 if __name__ == "__main__":
