@@ -709,7 +709,7 @@ def render_footer():
         "technical connection separately from the app."
     )
     st.markdown(f"[View the project on GitHub]({GITHUB})")
-    st.caption("Kochav Koren · Proudly from Pittsburgh 🌉 ❤️")
+    st.caption("Kochav Koren · Made with care in Pittsburgh 🌉 ❤️")
 
 
 if __name__ == "__main__":
