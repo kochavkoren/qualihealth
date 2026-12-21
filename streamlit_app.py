@@ -627,11 +627,11 @@ def render_home():
     apply_comparison_theme()
     with st.container(key="home_primary_title"):
         st.title("Who bears the burden of AI in health?")
-    st.write(
-        "When AI shapes a health record, a recommendation, or a decision, who has to find out "
-        "what happened and work out how to challenge it?"
-    )
-    st.caption("QUALI Health · An open research pilot by Kochav Koren")
+        st.write(
+            "When AI shapes a health record, a recommendation, or a decision, who has to find out "
+            "what happened and work out how to challenge it?"
+        )
+        st.caption("QUALI Health · An open-source pilot by Kochav Koren")
     st.header("How real is AI’s presence in your experience of health?")
     st.write(
         "You feel a pain that won’t go away. A health app asks what you’re feeling before you "
