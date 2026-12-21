@@ -70,6 +70,10 @@ We plan to use the Open Science Framework (OSF) to archive dated, citable snapsh
 
 [Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)
 
+## Related manuscript
+
+A manuscript drawing on part of this research, co-authored by Kochav Koren and Erik Garrett, is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.
+
 ## About the project
 
 **United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.
