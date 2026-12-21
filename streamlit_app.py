@@ -688,6 +688,8 @@ def render_home():
     )
     render_logo()
     apply_comparison_theme()
+    st.caption(tr("QUALI Health is proudly open source. The code is on [GitHub](https://github.com/kochavkoren/qualihealth), and the open data are on [Zenodo](https://doi.org/10.5281/zenodo.25475736)."))
+    st.caption(tr("**Cite the dataset:**") + " " + "Koren, K. (2026). *QUALI Health: Public Policy and AI in Health — Research Materials* (Version 1.1) [Dataset]. Zenodo. [https://doi.org/10.5281/zenodo.25475736](https://doi.org/10.5281/zenodo.25475736)")
     with st.container(key="home_primary_title"):
         st.title(tr('Who bears the burden of AI in health?'))
         st.write(
@@ -719,14 +721,14 @@ def render_home():
     records, sources, searches = load_catalog()
     render_policy_comparison(records)
     st.divider()
-    with st.expander(tr('About the project: origin, AI use, ethics, and OSF')):
+    with st.expander(tr('About the project: origin, AI use, ethics, and open data')):
         st.write(
             tr('We study who can make sense of and use public protections when AI enters an experience of health. AI literacy is also a public responsibility: institutions should explain what AI did, who is accountable, and where someone can turn.')
         )
         st.markdown(tr('### Where QUALI Health began'))
         st.write(tr('QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?'))
         st.write(tr('Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.'))
-        ai_tab, ethics_tab = st.tabs((tr('Use of AI'), tr('Research ethics and OSF')))
+        ai_tab, ethics_tab = st.tabs((tr('Use of AI'), tr('Research ethics and open data')))
         with ai_tab:
             st.markdown(tr('### How this site and its research were made'))
             st.write(tr('This website’s design, code, and text were produced with AI under Kochav Koren’s supervision. Koren set the research question and editorial direction, drawing on his own experience of listening. How the site was built is separate from how the policy research was done.'))
@@ -742,10 +744,10 @@ def render_home():
             st.markdown(tr('#### Research ethics: what belongs in the dataset'))
             st.write(tr('The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.'))
             st.write(tr('This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.'))
-            st.markdown("#### Open Science Framework (OSF)")
-            st.info(tr('OSF archive planned. The public working files are available on GitHub; no OSF record has been published yet.'))
-            st.write(tr('We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.'))
-            st.markdown(tr('[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)'))
+            st.markdown(tr('#### Open data'))
+            st.info(tr('[View and cite the research materials on Zenodo (version 1.1)](https://doi.org/10.5281/zenodo.25475736)'))
+            st.write(tr('Zenodo holds the citable deposit of the public research materials. GitHub remains the working repository. Personal accounts, patient records, and private committee discussions are not part of the deposit.'))
+            st.markdown(tr('[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html)'))
         st.markdown(tr('#### Visual identity'))
         st.write(tr('Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.'))
         st.markdown(tr('#### Related manuscript'))
