@@ -474,19 +474,22 @@ def render_home():
 
 
 def render_fortaleza_example():
-    with st.expander("Try an example: Heart-rate records in Fortaleza, Ceará, Brazil"):
-        st.caption("Fictional example. No patient records are used. This does not describe how Apple Watch or any particular clinic handles data.")
+    with st.expander("Try an example: When heart-rate data leaks in Fortaleza, Ceará, Brazil"):
+        st.caption("Fictional example. No patient records are used. This is not a report about any real product, service, or incident.")
         st.write(
-            "You live in Fortaleza, Ceará, Brazil. You have a heart condition and keep track of your "
-            "heart rate on your Apple Watch. At a visit, you choose to show that history. Later, you "
-            "see a summary in your care record and learn that the clinic used AI to draft it without "
-            "telling you. Recording your heart rate, sharing it, and using AI to turn it into a "
-            "clinical summary are three different acts."
+            "You live in Fortaleza, Ceará, Brazil. You have a heart condition and track your heart "
+            "rate on a smartwatch. At a visit, you choose to share that history with your clinic. "
+            "The clinic uses AI to draft a summary without telling you. Later, a security breach "
+            "exposes a copy of the clinic’s records. A coworker sees your name and heart-rate history "
+            "in a file that was passed around. You now have to explain something about your health "
+            "that you had chosen not to share at work."
         )
-        st.markdown("#### Start with what changed")
+        st.markdown("#### Follow what happened to the data")
         st.write(
-            "Who received the heart-rate history? What did the summary leave out? Did a person review "
-            "it before it entered the record? How could you see or request a correction of the record?"
+            "What stayed on the smartwatch, and what did the clinic keep? Did a person review the "
+            "AI-drafted summary? Which records were exposed, who is responsible for telling you, "
+            "and how can you see or correct what the clinic holds? The AI use and the security breach "
+            "raise different questions; one does not establish the cause of the other."
         )
         st.markdown("#### Read the state and federal layers separately")
         st.markdown(
@@ -495,14 +498,14 @@ def render_fortaleza_example():
             "The passage in our catalog does not describe a specific clinical route for challenging an AI-drafted note."
         )
         st.markdown(
-            "**Brazil.** The [General Data Protection Law (LGPD), arts. 5, 11 and 18](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) "
-            "treats identifiable health data as sensitive, specifies grounds for processing it, and provides "
-            "rights such as access and correction. The relevant basis and practical route depend on who "
-            "used the data and why; consent is not the only possible basis."
+            "**Brazil.** The [General Data Protection Law (LGPD), arts. 5, 11, 18 and 48](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) "
+            "treats identifiable health data as sensitive and provides rights such as access and correction. "
+            "Article 48 requires the data controller to notify the national data protection authority and "
+            "affected people when an incident may pose a relevant risk or cause relevant harm."
         )
         st.caption(
             "To find the state passage below, select Brazil, then Ceará. Choose “Start with my own question” "
-            "to see the general AI rule. Return to the full Brazil module to compare federal records."
+            "to see the general AI rule. Article 48 is linked here for this example, not presented as a newly coded catalog entry."
         )
 
 
