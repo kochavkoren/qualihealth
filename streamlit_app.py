@@ -140,7 +140,8 @@ def render_explorer(records):
     question, scenario_ids, cue = SCENARIOS[situation]
     st.markdown(f"**{question}**")
     st.caption(cue)
-    st.header("Check the evidence")
+    st.header("What protections apply where you live?")
+    st.write("Choose a jurisdiction and follow the passage back to its source. The catalog shows what the rules say, not what actually happened to you.")
     countries = st.multiselect("Country modules", tuple(MODULES), placeholder="All four modules")
     query = st.text_input("Search the catalog", placeholder="Try consent, HIPAA, or AB 3030")
     guided = st.checkbox("Limit to this situation’s starting records", value=bool(scenario_ids),
@@ -225,14 +226,14 @@ def render_method():
 
 
 def main():
-    st.set_page_config(page_title="QUALI Health | AI in care without notice or consent", layout="wide")
+    st.set_page_config(page_title="QUALI Health | AI in your experience of health", layout="wide")
     logo = ROOT / "docs/assets/quali-health-logo.svg"
     if logo.is_file():
         st.image(str(logo), width=300)
-    st.title("What if no one asked before using AI in your care?")
-    st.markdown("You use a health app, see a clinician, or speak with a counselor. Later, you learn that AI helped record, summarize, or process what you shared. Nobody told you beforehand or asked whether you agreed.")
-    st.markdown("What could you have known, refused, or challenged? Start with a situation and see what the public record says.")
-    st.text("Explore what public rules say about AI in health apps, consultations, and counseling when people are not told or asked to consent.")
+    st.title("How real is AI’s presence in your experience of health?")
+    st.markdown("You feel a pain that won’t go away. Before you speak to anyone, a health app asks what you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?")
+    st.markdown("Follow what AI did, from the first question to any note, recommendation, or decision that followed. Then see what public rules say you can know, refuse, or challenge where you live.")
+    st.text("Explore where AI enters everyday experiences of health and what public policies say you can know, refuse, or challenge where you live.")
     st.caption("QUALI Health · A public research pilot by Kochav Koren")
     records, sources, searches = load_catalog()
     explore, downloads, method = st.tabs(("Explore by situation", "Download data", "Read the method"))

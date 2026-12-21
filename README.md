@@ -2,11 +2,13 @@
 
 <img src="docs/assets/quali-health-logo.svg" alt="QUALI Health" width="420">
 
-**What if no one asked before using AI in your care?**
+****How real is AI’s presence in your experience of health?**?**
 
-You use a health app, see a clinician, or speak with a counselor. Later, you learn that AI helped record, summarize, or process what you shared. Nobody told you beforehand or asked whether you agreed. What could you have known, refused, or challenged? Start with a situation and see what the public record says.
+You feel a pain that won’t go away. Before you speak to anyone, a health app asks what you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?
 
-Explore what public rules say about AI in health apps, consultations, and counseling when people are not told or asked to consent. Whether notice or consent is required depends on the use and the applicable rules.
+Follow what AI did, from the first question to any note, recommendation, or decision that followed. Then see what public rules say you can know, refuse, or challenge where you live.
+
+Explore where AI enters everyday experiences of health and what public policies say you can know, refuse, or challenge where you live. Whether notice or consent is required depends on the use and the applicable rules.
 
 ## Explore the public app
 
