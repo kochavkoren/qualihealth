@@ -558,6 +558,12 @@ def render_home():
         st.write("Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.")
         st.markdown("#### Related manuscript")
         st.markdown("*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.")
+    with st.expander("Press"):
+        st.markdown(
+            "For media enquiries and interviews about QUALI Health, contact Kochav Koren: "
+            "[kochavnobre@gmail.com](mailto:kochavnobre@gmail.com)."
+        )
+        st.caption("This opens your email app. No press enquiry is submitted through this site.")
     records, sources, searches = load_catalog()
     render_research_entry(records)
     st.divider()
