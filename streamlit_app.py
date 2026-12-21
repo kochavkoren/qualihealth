@@ -273,14 +273,19 @@ def render_explorer(records):
             key=f"jurisdiction_{country}",
         )
         if country == "Germany":
-            st.caption("A Land is a German federal state. Land-level, German federal, and EU entries are listed separately.")
+            st.caption(
+                "Germany is the pilot’s only EU member-state case. A Land is a German federal state. "
+                "Land-level, German federal, and EU entries are listed separately. "
+                "We plan to study other EU member states in the next phase."
+            )
         if jurisdiction:
             scope = scope.loc[scope["jurisdiction"].eq(jurisdiction)]
             st.caption("Showing this jurisdiction only. Select all jurisdictions to read across levels.")
             if scope.empty:
                 st.info(
-                    "No provision has been coded here in this pilot. "
-                    "This does not mean there is no rule; check the wider layers and the coverage notes."
+                    "No provision has been coded here yet. This is an ongoing project, and more "
+                    "jurisdictions are planned for a later phase. A gap in the catalog does not mean "
+                    "there is no rule. Check the wider layers and the coverage notes."
                 )
                 st.markdown(f"[Read coverage and limits]({GITHUB}/blob/main/COVERAGE.md)")
                 return
@@ -296,7 +301,7 @@ def render_explorer(records):
     if found.empty:
         st.info(
             "No matching passage in this selection. Broaden the search or clear a filter. "
-            "This result does not mean no rule exists."
+            "This pilot is still in progress. No match does not mean no rule exists."
         )
         return
 
@@ -365,12 +370,16 @@ def render_method():
         "2. **Check the passage.** Follow the exact locator, status, date, and scope.\n"
         "3. **Revisit the question.** Note what the source leaves open and what to check next."
     )
+    st.markdown("#### How the pilot was built")
+    st.write("The United States module builds on a workbook compiled by hand. The Brazil, Germany, and United Kingdom pilot workbooks were prepared with AI assistance. Coding is provisional; independent second review is pending.")
+    st.markdown("#### What comes next in Europe")
+    st.write("Germany is the pilot’s only EU member-state case. EU-level instruments are a separate layer, not evidence of coverage in other member states. The next phase we plan is a country-by-country qualitative comparison: read official texts in context, check how EU and national rules interact, and document what each source does and does not support.")
     st.markdown("#### About the project")
     st.markdown("**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.")
     st.markdown("**Brazil.** Kochav Koren is a postdoctoral researcher in the [Graduate Program in Communication and Semiotics](https://www.pucsp.br/pos-graduacao/mestrado-doutorado/comunicacao-e-semiotica) at the Pontifical Catholic University of São Paulo (PUC-SP). He thanks his postdoctoral supervisor, José Luiz Aidar Prado, for his guidance.")
     st.caption("These are the author’s affiliations and personal acknowledgments, not institutional sponsorship or endorsement.")
     st.markdown("#### Methodological acknowledgment")
-    st.markdown("Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer (Center for Advanced Internet Studies, CAIS), Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.")
+    st.markdown("Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer, Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.")
     st.info("A missing entry does not show that a jurisdiction has no rule.")
     st.markdown(
         f"[Codebook]({GITHUB}/blob/main/CODEBOOK.md) · "
@@ -389,6 +398,7 @@ def render_home():
     st.set_page_config(page_title="How real is AI’s presence in your experience of health? | QUALI Health")
     render_logo()
     st.title("How real is AI’s presence in your experience of health?")
+    st.markdown("**QUALI Health** is an open research project about how AI enters your experience of health. We start with what a person notices, what they only discover later, and what changes for them. Then we turn to public policies to ask what people can know, refuse, or challenge.")
     st.markdown("You feel a pain that won’t go away. Before you speak to anyone, a health app asks what you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?")
     st.markdown("Follow what AI did, from the first question to any note, recommendation, or decision that followed. Then see what public rules say you can know, refuse, or challenge where you live.")
     st.text("Explore where AI enters everyday experiences of health and what public policies say you can know, refuse, or challenge where you live.")
@@ -424,7 +434,7 @@ def render_footer():
         "Provisional coding. Independent second review is pending. Not a comprehensive "
         "legal inventory or legal advice. No patient records are included."
     )
-    st.caption("Repository documentation was inspired by [Fürst, Breuer (CAIS), and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).")
+    st.caption("Repository documentation was inspired by [Fürst, Breuer, and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).")
     st.markdown(f"[View the project on GitHub]({GITHUB})")
 
 

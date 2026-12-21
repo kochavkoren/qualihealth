@@ -10,6 +10,8 @@ Follow what AI did, from the first question to any note, recommendation, or deci
 
 Explore where AI enters everyday experiences of health and what public policies say you can know, refuse, or challenge where you live. Whether notice or consent is required depends on the use and the applicable rules.
 
+QUALI Health is an open research project about how AI enters your experience of health. We start with what a person notices, what they only discover later, and what changes for them. Then we turn to public policies to ask what people can know, refuse, or challenge.
+
 ## Explore the public app
 
 [Open QUALI Health on Streamlit](https://qualihealth.streamlit.app/). Start with a situation, find the passage and its limits, then note what you still need to check. The flow applies the contextual and iterative approach of Kochav Koren's [*Manual Analógico do Planejamento em UX*](https://editoraappris.com.br/produto/manual-analogico-do-planejamento-em-ux-figuras-de-interacao-e-o-loop-da-aprendizagem-continua/). The situations are research entry points, not fixed user profiles or claims about what happened in practice.
@@ -26,6 +28,12 @@ To run the same interface locally: `python -m pip install -r requirements.txt`, 
 | [United States](data/QUALI-Health-USA-V8-Public.xlsx) | 13 | 8 |
 
 These are provisional research records, not a comprehensive legal inventory or legal advice. An independent second reading remains pending. [Check what the pilot covers](COVERAGE.md) before interpreting a gap.
+
+### How the pilot was built
+
+The United States module builds on a workbook compiled by hand. The Brazil, Germany, and United Kingdom pilot workbooks were prepared with AI assistance. Coding is provisional; independent second review is pending.
+
+Germany is the pilot’s only EU member-state case. EU-level instruments are a separate layer, not evidence of coverage in other member states. The next phase we plan is a country-by-country qualitative comparison: read official texts in context, check how EU and national rules interact, and document what each source does and does not support.
 
 ## Find an answer
 
@@ -60,6 +68,6 @@ Kochav Koren acknowledges [Michael Hanke](https://sigaa.ufrn.br/sigaa/public/pro
 
 ### Methodological acknowledgment
 
-Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer (Center for Advanced Internet Studies, CAIS), Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.
+Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer, Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.
 
 We do not include patient records.
