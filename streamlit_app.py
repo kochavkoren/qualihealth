@@ -534,6 +534,20 @@ def render_home():
             st.write("This website’s design, code, and text were produced with AI under Kochav Koren’s supervision. Koren set the research question and editorial direction, drawing on his own experience of listening. How the site was built is separate from how the policy research was done.")
             st.markdown("**Policy research:** The United States and Brazil modules were researched without AI assistance, as reported by Koren. The United Kingdom and Germany modules used AI assistance. Where the role of AI was not recorded for a particular entry, the record says so.")
         with ethics_tab:
+            st.markdown("#### Bioethics: privacy by design")
+            st.write(
+                "You should not have to give up privacy to learn how to protect it. "
+                "This tool lets you look up public rules without telling us anything about your own health."
+            )
+            st.markdown(
+                "- **No personal health information.** There are no text fields or uploads. "
+                "Choose a general situation and jurisdiction; those selections only filter public documents.\n"
+                "- **No location lookup.** The map uses bundled geographic outlines and fixed markers for research modules. "
+                "It does not ask for your location or load tiles from an external map provider.\n"
+                "- **No IP tracking by the app.** The application does not read, log, or use visitor IP addresses. "
+                "The hosting infrastructure handles the technical connection separately. This is not a claim that "
+                "the host keeps no connection logs or a certification of legal compliance."
+            )
             st.markdown("#### Research ethics: what belongs in the dataset")
             st.write("The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.")
             st.write("This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.")
