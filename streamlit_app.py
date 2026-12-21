@@ -193,6 +193,8 @@ def render_downloads(records, sources, searches):
             f"Download {country} workbook (.xlsx)", (DATA / filename).read_bytes(),
             filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
+        if country == "United States":
+            st.caption("**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.")
     st.markdown("**CSV tables**")
     for label, filename in (
         ("provisions", "provisions.csv"), ("sources", "sources.csv"), ("search log", "search-log.csv")
@@ -219,7 +221,9 @@ def render_method():
         "3. **Revisit the question.** Note what the source leaves open and what to check next."
     )
     st.markdown("#### About the project")
-    st.markdown("Created by Kochav Koren, doctoral researcher at Duquesne University and postdoctoral researcher at the Pontifical Catholic University of São Paulo (PUC-SP). These are the author’s affiliations, not a claim of institutional sponsorship or endorsement.")
+    st.markdown("**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.")
+    st.markdown("**Brazil.** Kochav Koren is a postdoctoral researcher in the [Graduate Program in Communication and Semiotics](https://www.pucsp.br/pos-graduacao/mestrado-doutorado/comunicacao-e-semiotica) at the Pontifical Catholic University of São Paulo (PUC-SP). He thanks his postdoctoral supervisor, José Luiz Aidar Prado, for his guidance.")
+    st.caption("These are the author’s affiliations and personal acknowledgments, not institutional sponsorship or endorsement.")
     st.markdown("#### Methodological acknowledgment")
     st.markdown("Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer (Center for Advanced Internet Studies, CAIS), Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.")
     st.info("A missing entry does not show that a jurisdiction has no rule.")

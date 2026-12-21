@@ -42,7 +42,11 @@ These are provisional research records, not a comprehensive legal inventory or l
 
 ## About the project
 
-Created by Kochav Koren, doctoral researcher at Duquesne University and postdoctoral researcher at the Pontifical Catholic University of São Paulo (PUC-SP). These are the author’s affiliations, not a claim of institutional sponsorship or endorsement.
+**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.
+
+**Brazil.** Kochav Koren is a postdoctoral researcher in the [Graduate Program in Communication and Semiotics](https://www.pucsp.br/pos-graduacao/mestrado-doutorado/comunicacao-e-semiotica) at the Pontifical Catholic University of São Paulo (PUC-SP). He thanks his postdoctoral supervisor, José Luiz Aidar Prado, for his guidance.
+
+These are the author’s affiliations and personal acknowledgments, not institutional sponsorship or endorsement.
 
 ### A phenomenological starting point
 
