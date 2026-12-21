@@ -388,6 +388,7 @@ def render_downloads(records, sources, searches):
         st.caption(tr("The source texts and downloadable datasets are kept in their published languages."))
     st.write(tr('{0} coded passages · {1} official source records · {2} documented searches', len(records), len(sources), len(searches)))
     flags = {"Brazil": "🇧🇷", "Germany": "🇩🇪", "United Kingdom": "🇬🇧", "United States": "🇺🇸"}
+    # Read the versioned workbook assets on every render so downloads use the deployed files.
     for country, (_, filename) in MODULES.items():
         st.caption(tr('**{0} · Research provenance.** {1}', tr(country), tr(research_provenance(country))))
         st.download_button(
