@@ -225,12 +225,14 @@ def render_method():
 
 
 def main():
-    st.set_page_config(page_title="QUALI Health | Explore the public record", layout="wide")
+    st.set_page_config(page_title="QUALI Health | AI in care without notice or consent", layout="wide")
     logo = ROOT / "docs/assets/quali-health-logo.svg"
     if logo.is_file():
         st.image(str(logo), width=300)
-    st.title("What can a patient know, question, or challenge?")
-    st.markdown("Explore how public rules and guidance shape encounters with AI in healthcare.")
+    st.title("What if no one asked before using AI in your care?")
+    st.markdown("You use a health app, see a clinician, or speak with a counselor. Later, you learn that AI helped record, summarize, or process what you shared. Nobody told you beforehand or asked whether you agreed.")
+    st.markdown("What could you have known, refused, or challenged? Start with a situation and see what the public record says.")
+    st.text("Explore what public rules say about AI in health apps, consultations, and counseling when people are not told or asked to consent.")
     st.caption("QUALI Health · A public research pilot by Kochav Koren")
     records, sources, searches = load_catalog()
     explore, downloads, method = st.tabs(("Explore by situation", "Download data", "Read the method"))

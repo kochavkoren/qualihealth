@@ -2,9 +2,11 @@
 
 <img src="docs/assets/quali-health-logo.svg" alt="QUALI Health" width="420">
 
-Before we ask patients to trust AI, ask what the institution lets them know, question, or challenge. Call a system an “assistant,” and attention turns to the help it offers. What judgment does that name leave out?
+**What if no one asked before using AI in your care?**
 
-QUALI Health is a public record of rules and guidance on AI in healthcare. Start with a country, then follow a coded passage back to the source that supports it.
+You use a health app, see a clinician, or speak with a counselor. Later, you learn that AI helped record, summarize, or process what you shared. Nobody told you beforehand or asked whether you agreed. What could you have known, refused, or challenged? Start with a situation and see what the public record says.
+
+Explore what public rules say about AI in health apps, consultations, and counseling when people are not told or asked to consent. Whether notice or consent is required depends on the use and the applicable rules.
 
 ## Explore the public app
 
