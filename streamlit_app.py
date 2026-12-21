@@ -597,12 +597,12 @@ def render_home():
         st.write("Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.")
         st.markdown("#### Related manuscript")
         st.markdown("*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.")
-    with st.expander("Press"):
-        st.markdown(
-            "For media enquiries and interviews about QUALI Health, contact Kochav Koren: "
-            "[kochavkoren@gmail.com](mailto:kochavkoren@gmail.com)."
-        )
-        st.caption("This opens your email app. No press enquiry is submitted through this site.")
+    with st.expander("Impressum"):
+        st.markdown("**Dr. Kochav Koren** · Creator and research lead, QUALI Health")
+        st.write("Researcher affiliated with the Center for Interpretive and Qualitative Research (CIQR), Duquesne University.")
+        st.write("Postdoctoral researcher in the Graduate Program in Communication and Semiotics, PUC São Paulo (PUC-SP).")
+        st.markdown("Project and media enquiries: [kochavkoren@gmail.com](mailto:kochavkoren@gmail.com).")
+        st.caption("This opens your email app. No enquiry is submitted through this site.")
     records, sources, searches = load_catalog()
     render_research_entry(records)
     st.divider()
@@ -748,7 +748,7 @@ def render_footer():
         "technical connection separately from the app."
     )
     st.markdown(f"[View the project on GitHub]({GITHUB})")
-    st.caption("Kochav Koren · Made with care in Pittsburgh 🌉 ❤️")
+    st.caption("Dr. Kochav Koren · Feito com afeto em Pittsburgh 🌉 ❤️")
 
 
 if __name__ == "__main__":
