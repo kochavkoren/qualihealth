@@ -187,6 +187,12 @@ def load_catalog():
         how="left",
         validate="many_to_one",
     ).fillna("")
+    records = records.merge(
+        searches[["search_id", "checked_on"]].rename(columns={"checked_on": "search_checked_on"}),
+        on="search_id",
+        how="left",
+        validate="many_to_one",
+    ).fillna("")
     return records, sources, searches
 
 
@@ -224,14 +230,24 @@ def render_record(row):
     value("Practical route, if recorded", row["practical_channel"])
     value("When this applies", row["trigger"])
     value("Exceptions and limits", row["exceptions_and_limits"])
-    with st.expander("Source, comparison, and review details"):
+    st.markdown("#### How this record was checked")
+    st.write(f"**Last documented search:** {row['search_checked_on'].split(' ')[0] or 'Not recorded'}")
+    st.write(f"**Last recorded source check:** {row['checked_on'].split(' ')[0] or 'Not recorded'}")
+    st.write(f"**Review status in this release:** {row['review_status'] or 'Not recorded'}")
+    st.caption(
+        "A search date is not a verification date. A recorded source check does not mean "
+        "the passage has had independent human verification."
+    )
+    if row["working_id"].split("-")[-1].isdigit() and row["working_id"].count("-") == 1 and row["working_id"].startswith("P-"):
+        st.write("**AI assistance:** The U.S. module builds on a hand-compiled workbook. AI use for this individual entry is not documented.")
+    else:
+        st.write("**AI assistance:** This pilot module was prepared with AI assistance. The AI step for this individual entry is not documented.")
+    with st.expander("Source and comparison details"):
         value("Responsible actor", row["regulated_actor"])
         value("Source and exact passage", f"{row['title_en']} · {row['exact_locator']}")
         value("How far the comparison goes", row["comparability_note"])
         st.caption(
-            f"Source {row['source_id']} · Search {row['search_id']} · "
-            f"Review: {row['review_status']} · Checked: "
-            f"{row['checked_on'].split(' ')[0] or 'not recorded'}"
+            f"Source {row['source_id']} · Search {row['search_id']}"
         )
     if safe_https(row["official_url"]):
         st.link_button("Read the official source", row["official_url"])
@@ -372,6 +388,23 @@ def render_method():
     )
     st.markdown("#### How the pilot was built")
     st.write("The United States module builds on a workbook compiled by hand. The Brazil, Germany, and United Kingdom pilot workbooks were prepared with AI assistance. Coding is provisional; independent second review is pending.")
+    st.markdown("#### How we update and verify the data")
+    st.write(
+        "For the next phase, we propose weekly searches of official sources and dated monthly "
+        "releases when reviewed changes are ready. Material corrections should be published as "
+        "soon as they are checked. This is the proposed routine, not a claim that every module "
+        "has already been checked weekly."
+    )
+    st.markdown(
+        "1. **Log the search.** Record the jurisdiction, source, date, and result, even when no new text is found.\n"
+        "2. **Check the source.** Record the exact passage and its status. Note where AI helped and what a person checked. "
+        "Keep independent review separate from initial coding.\n"
+        "3. **Document the change.** Explain what changed and why in the changelog; keep dated releases citable."
+    )
+    st.markdown(
+        f"[Search log]({GITHUB}/blob/main/data/search-log.csv) · "
+        f"[Change history]({GITHUB}/blob/main/CHANGELOG.md)"
+    )
     st.markdown("#### What comes next in Europe")
     st.write("Germany is the pilot’s only EU member-state case. EU-level instruments are a separate layer, not evidence of coverage in other member states. The next phase we plan is a country-by-country qualitative comparison: read official texts in context, check how EU and national rules interact, and document what each source does and does not support.")
     st.markdown("#### About the project")
