@@ -464,7 +464,7 @@ def render_logo():
         '<div style="display:flex;align-items:center;gap:0.65rem;max-width:100%;">'
         f'<img src="data:image/svg+xml;base64,{mark}" width="52" height="52" alt="" '
         'style="flex:0 0 52px;display:block;">'
-        '<span style="color:#0B2448;font-size:clamp(1.8rem,6vw,2.6rem);'
+        '<span style="color:#1A5BB1;font-size:clamp(1.8rem,6vw,2.6rem);'
         'font-weight:750;line-height:1.15;user-select:text;">QUALI Health</span>'
         '</div>'
     )
