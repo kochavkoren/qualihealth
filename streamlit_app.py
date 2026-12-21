@@ -222,7 +222,7 @@ def filter_catalog(records, countries, scenario_ids=()):
 
 
 def value(label, content):
-    st.markdown(f"**{label}**")
+    st.markdown(f"**{tr(label)}**")
     st.text(content or "Not recorded in this coding entry.")
 
 
@@ -240,33 +240,32 @@ def research_provenance(module):
 
 
 def render_record(row):
-    st.markdown("#### What this passage supports")
+    st.markdown(tr('#### What this passage supports'))
     st.caption(f"{row['jurisdiction']} · {row['legal_force']} · {row['regulatory_layer']}")
-    value("What the institution must or is advised to do", row["institutional_duty"])
-    value("What a person can do", row["patient_option"])
-    value("Practical route, if recorded", row["practical_channel"])
-    value("When this applies", row["trigger"])
-    value("Exceptions and limits", row["exceptions_and_limits"])
-    st.markdown("#### How this record was checked")
-    st.write(f"**Last documented search:** {row['search_checked_on'].split(' ')[0] or 'Not recorded'}")
-    st.write(f"**Last recorded source check:** {row['checked_on'].split(' ')[0] or 'Not recorded'}")
-    st.write(f"**Review status in this release:** {row['review_status'] or 'Not recorded'}")
+    value(tr('What the institution must or is advised to do'), row["institutional_duty"])
+    value(tr('What a person can do'), row["patient_option"])
+    value(tr('Practical route, if recorded'), row["practical_channel"])
+    value(tr('When this applies'), row["trigger"])
+    value(tr('Exceptions and limits'), row["exceptions_and_limits"])
+    st.markdown(tr('#### How this record was checked'))
+    st.write(tr('**Last documented search:** {0}', row['search_checked_on'].split(' ')[0] or tr("Not recorded")))
+    st.write(tr('**Last recorded source check:** {0}', row['checked_on'].split(' ')[0] or tr("Not recorded")))
+    st.write(tr('**Review status in this release:** {0}', row['review_status'] or tr("Not recorded")))
     st.caption(
-        "A search date is not a verification date. A recorded source check does not mean "
-        "the passage has had independent human verification."
+        tr('A search date is not a verification date. A recorded source check does not mean the passage has had independent human verification.')
     )
     code = row["working_id"]
     module = next((name for name, (pattern, _) in MODULES.items() if re.match(pattern, code)), None)
-    st.write(f"**AI assistance:** {research_provenance(module)}")
-    with st.expander("Source and comparison details"):
-        value("Responsible actor", row["regulated_actor"])
-        value("Source and exact passage", f"{row['title_en']} · {row['exact_locator']}")
-        value("How far the comparison goes", row["comparability_note"])
+    st.write(tr('**AI assistance:** {0}', tr(research_provenance(module))))
+    with st.expander(tr('Source and comparison details')):
+        value(tr('Responsible actor'), row["regulated_actor"])
+        value(tr('Source and exact passage'), f"{row['title_en']} · {row['exact_locator']}")
+        value(tr('How far the comparison goes'), row["comparability_note"])
         st.caption(
-            f"Source {row['source_id']} · Search {row['search_id']}"
+            tr('Source {0} · Search {1}', row['source_id'], row['search_id'])
         )
     if safe_https(row["official_url"]):
-        st.link_button("Read the official source", row["official_url"])
+        st.link_button(tr('Read the official source'), row["official_url"])
 
 
 def wider_jurisdictions(country, jurisdiction):
@@ -296,22 +295,22 @@ def render_wider_sources(scope, country, jurisdiction, starting_ids):
     groups = [(label, rows) for label, rows in groups if not rows.empty]
     if not groups:
         return
-    st.markdown("### Related sources at other levels")
-    st.caption("These are separate from the selected jurisdiction. A related source does not establish that a rule applies to your case.")
+    st.markdown(tr('### Related sources at other levels'))
+    st.caption(tr('These are separate from the selected jurisdiction. A related source does not establish that a rule applies to your case.'))
     for label, rows in groups:
-        st.markdown(f"**{label}**")
+        st.markdown(f"**{tr(label)}**")
         for _, item in rows.iterrows():
             title = item["measure_or_instrument"]
             locator = item["exact_locator"]
             st.markdown(f"- {title}, {locator} · {item['legal_force']}")
             if safe_https(item["official_url"]):
-                st.markdown(f"  [Read official source]({item['official_url']})")
+                st.markdown(tr('  [Read official source]({0})', item['official_url']))
 
 
 def render_explorer(records, defaults=None):
     default_country, default_jurisdiction, default_situation = defaults or ("", "", "")
     modules = ("All four country modules", *MODULES)
-    country = st.selectbox("Where did it happen?", modules, index=modules.index(default_country) if default_country in modules else 0)
+    country = st.selectbox(tr('Where did it happen?'), modules, index=modules.index(default_country) if default_country in modules else 0, format_func=tr)
     countries = () if country == modules[0] else (country,)
     module_scope = filter_catalog(records, countries)
     scope = module_scope
@@ -321,45 +320,42 @@ def render_explorer(records, defaults=None):
         places = JURISDICTIONS[country]
         codes = sorted(present | set(places), key=lambda code: places.get(code, code))
         jurisdiction = st.selectbox(
-            TERRITORY_LABELS[country], ["", *codes],
+            tr(TERRITORY_LABELS[country]), ["", *codes],
             index=codes.index(default_jurisdiction) + 1 if country == default_country and default_jurisdiction in codes else 0,
             format_func=lambda code: (
-                (places.get(code, code) + ("" if code in present else " · no entries yet"))
-                if code else "All jurisdictions in this module"
+                (places.get(code, code) + ("" if code in present else " · " + tr("no entries yet")))
+                if code else tr("All jurisdictions in this module")
             ),
             key=f"jurisdiction_{country}",
         )
         if country == "Germany":
             st.caption(
-                "Germany is the pilot’s only EU member-state case. A Land is a German federal state. "
-                "Land-level, German federal, and EU entries are listed separately. "
-                "We plan to study other EU member states in the next phase."
+                tr('Germany is the pilot’s only EU member-state case. A Land is a German federal state. Land-level, German federal, and EU entries are listed separately. We plan to study other EU member states in the next phase.')
             )
         if jurisdiction:
             scope = scope.loc[scope["jurisdiction"].eq(jurisdiction)]
-            st.caption("Results for the selected jurisdiction come first. Related sources from other levels appear separately below.")
+            st.caption(tr('Results for the selected jurisdiction come first. Related sources from other levels appear separately below.'))
     situations = tuple(SCENARIOS)
-    situation = st.selectbox("What happened?", situations, index=situations.index(default_situation) if default_situation in situations else 0)
+    situation = st.selectbox(tr('What happened?'), situations, index=situations.index(default_situation) if default_situation in situations else 0, format_func=tr)
     question, scenario_ids, cue = SCENARIOS[situation]
-    st.markdown(f"**{question}**")
-    st.caption(cue)
-    guided = st.checkbox("Limit to this situation’s starting records", value=bool(scenario_ids),
+    st.markdown(f"**{tr(question)}**")
+    st.caption(tr(cue))
+    guided = st.checkbox(tr('Limit to this situation’s starting records'), value=bool(scenario_ids),
                         key=f"guided_{situation}", disabled=not scenario_ids)
     starting_ids = scenario_ids if guided else ()
     found = filter_catalog(scope, (), starting_ids)
-    st.caption(f"{len(found)} of {len(records)} coded passages · preliminary catalog")
+    st.caption(tr('{0} of {1} coded passages · preliminary catalog', len(found), len(records)))
     if found.empty:
         st.info(
-            "No matching passage in this selection. This pilot is still in progress: "
-            "no match does not mean no rule exists."
+            tr('No matching passage in this selection. This pilot is still in progress: no match does not mean no rule exists.')
         )
         render_wider_sources(module_scope, country, jurisdiction, starting_ids)
-        st.markdown(f"[Read coverage and limits]({GITHUB}/blob/main/COVERAGE.md)")
+        st.markdown(tr('[Read coverage and limits]({0}/blob/main/COVERAGE.md)', GITHUB))
         return
 
     by_id = found.set_index("working_id", drop=False)
     record = st.selectbox(
-        "Choose a passage to read",
+        tr('Choose a passage to read'),
         by_id.index.tolist(),
         format_func=lambda code: (
             f"{by_id.at[code, 'jurisdiction']} · {by_id.at[code, 'measure_or_instrument']} "
@@ -368,7 +364,7 @@ def render_explorer(records, defaults=None):
     )
     row = by_id.loc[record]
     render_record(row)
-    with st.expander("Browse or download the matching passages"):
+    with st.expander(tr('Browse or download the matching passages')):
         labels = {
             "working_id": "Record", "jurisdiction": "Jurisdiction",
             "measure_or_instrument": "Measure", "legal_force": "Status",
@@ -379,7 +375,7 @@ def render_explorer(records, defaults=None):
             column_config={"Official source": st.column_config.LinkColumn(display_text="Open")},
         )
         st.download_button(
-            "Download matching passages (.csv)", found.to_csv(index=False),
+            tr('Download matching passages (.csv)'), found.to_csv(index=False),
             "quali-health-matching-passages.csv", "text/csv",
         )
 
@@ -387,79 +383,98 @@ def render_explorer(records, defaults=None):
 
 
 def render_downloads(records, sources, searches):
-    st.header("Take the evidence with you")
-    st.write(f"{len(records)} coded passages · {len(sources)} official source records · "
-             f"{len(searches)} documented searches")
+    st.header(tr('Take the evidence with you'))
+    if st.session_state.get("qh_language", "en") != "en":
+        st.caption(tr("The source texts and downloadable datasets are kept in their published languages."))
+    st.write(tr('{0} coded passages · {1} official source records · {2} documented searches', len(records), len(sources), len(searches)))
     flags = {"Brazil": "🇧🇷", "Germany": "🇩🇪", "United Kingdom": "🇬🇧", "United States": "🇺🇸"}
     for country, (_, filename) in MODULES.items():
-        st.caption(f"**{country} · Research provenance.** {research_provenance(country)}")
+        st.caption(tr('**{0} · Research provenance.** {1}', tr(country), tr(research_provenance(country))))
         st.download_button(
-            f"{flags[country]} Download {country} workbook (.xlsx)", (DATA / filename).read_bytes(),
+            tr('{0} Download {1} workbook (.xlsx)', flags[country], tr(country)), (DATA / filename).read_bytes(),
             filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
         if country == "United States":
-            st.caption("**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.")
-    st.markdown("**CSV tables**")
+            st.caption(tr('**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.'))
+    st.markdown(tr('**CSV tables**'))
     for label, filename in (
         ("provisions", "provisions.csv"), ("sources", "sources.csv"), ("search log", "search-log.csv")
     ):
         st.download_button(
-            f"Download {label} (.csv)", (DATA / filename).read_bytes(), filename, "text/csv"
+            tr('Download {0} (.csv)', tr(label)), (DATA / filename).read_bytes(), filename, "text/csv"
         )
 
 
 def render_method():
-    st.header("How we read the public record")
-    st.markdown("#### A phenomenological starting point")
-    st.markdown("QUALI Health takes a phenomenological starting point: how does AI become present in a person’s lived experience of health? A person may notice it immediately, discover it later, or never know whether it shaped a record or recommendation. The catalog documents what public rules say; it does not establish what any person experienced.")
-    st.markdown("Kochav Koren acknowledges [Michael Hanke](https://sigaa.ufrn.br/sigaa/public/programa/noticias_desc.jsf?id=4893&lc=en_US&noticia=185702626), his former doctoral adviser at UFRN, whose teaching in social phenomenology and interpretation of Alfred Schutz helped shape this approach to lived experience.")
+    st.header(tr('How we read the public record'))
+    st.markdown(tr('#### A phenomenological starting point'))
+    st.markdown(tr('QUALI Health takes a phenomenological starting point: how does AI become present in a person’s lived experience of health? A person may notice it immediately, discover it later, or never know whether it shaped a record or recommendation. The catalog documents what public rules say; it does not establish what any person experienced.'))
+    st.markdown(tr('Kochav Koren acknowledges [Michael Hanke](https://sigaa.ufrn.br/sigaa/public/programa/noticias_desc.jsf?id=4893&lc=en_US&noticia=185702626), his former doctoral adviser at UFRN, whose teaching in social phenomenology and interpretation of Alfred Schutz helped shape this approach to lived experience.'))
     st.markdown(
-        f"This interface adapts Kochav Koren’s [*Manual Analógico do Planejamento em UX*]({BOOK}). "
-        "It starts with an encounter, follows the relations it puts in play, and makes room "
-        "to revise the question after reading. The scenarios are research entry points, not "
-        "fixed user profiles or evidence about what happened in practice."
+        tr('This interface adapts Kochav Koren’s [*Manual Analógico do Planejamento em UX*]({0}). It starts with an encounter, follows the relations it puts in play, and makes room to revise the question after reading. The scenarios are research entry points, not fixed user profiles or evidence about what happened in practice.', BOOK)
     )
     st.markdown(
-        "1. **Situate the encounter.** Who is affected, and what is the institution doing?\n"
-        "2. **Check the passage.** Follow the exact locator, status, date, and scope.\n"
-        "3. **Revisit the question.** Note what the source leaves open and what to check next."
+        tr('1. **Situate the encounter.** Who is affected, and what is the institution doing?\n2. **Check the passage.** Follow the exact locator, status, date, and scope.\n3. **Revisit the question.** Note what the source leaves open and what to check next.')
     )
-    st.markdown("#### How the pilot was built")
-    st.write("Kochav Koren reports that the underlying policy research for the United States and Brazil modules was conducted without AI assistance. The United Kingdom and Germany modules used AI assistance; the step in which it was used is not recorded for each entry. The project aims to keep people responsible for checking the source, interpreting the text, and making corrections. Coding is provisional; independent second review is pending.")
-    st.markdown("#### How we update and verify the data")
+    st.markdown(tr('#### How the pilot was built'))
+    st.write(tr('Kochav Koren reports that the underlying policy research for the United States and Brazil modules was conducted without AI assistance. The United Kingdom and Germany modules used AI assistance; the step in which it was used is not recorded for each entry. The project aims to keep people responsible for checking the source, interpreting the text, and making corrections. Coding is provisional; independent second review is pending.'))
+    st.markdown(tr('#### How we update and verify the data'))
     st.write(
-        "For the next phase, we propose weekly searches of official sources and dated monthly "
-        "releases when reviewed changes are ready. Material corrections should be published as "
-        "soon as they are checked. This is the proposed routine, not a claim that every module "
-        "has already been checked weekly."
+        tr('For the next phase, we propose weekly searches of official sources and dated monthly releases when reviewed changes are ready. Material corrections should be published as soon as they are checked. This is the proposed routine, not a claim that every module has already been checked weekly.')
     )
     st.markdown(
-        "1. **Log the search.** Record the jurisdiction, source, date, and result, even when no new text is found.\n"
-        "2. **Check the source.** Record the exact passage and its status. Note where AI helped and what a person checked. "
-        "Keep independent review separate from initial coding.\n"
-        "3. **Document the change.** Explain what changed and why in the changelog; keep dated releases citable."
+        tr('1. **Log the search.** Record the jurisdiction, source, date, and result, even when no new text is found.\n2. **Check the source.** Record the exact passage and its status. Note where AI helped and what a person checked. Keep independent review separate from initial coding.\n3. **Document the change.** Explain what changed and why in the changelog; keep dated releases citable.')
     )
     st.markdown(
-        f"[Search log]({GITHUB}/blob/main/data/search-log.csv) · "
-        f"[Change history]({GITHUB}/blob/main/CHANGELOG.md)"
+        tr('[Search log]({0}/blob/main/data/search-log.csv) · [Change history]({1}/blob/main/CHANGELOG.md)', GITHUB, GITHUB)
     )
-    st.markdown("#### What comes next in Europe")
-    st.write("Germany is the pilot’s only EU member-state case. EU-level instruments are a separate layer, not evidence of coverage in other member states. The next phase we plan is a country-by-country qualitative comparison: read official texts in context, check how EU and national rules interact, and document what each source does and does not support.")
-    st.markdown("#### About the project")
-    st.markdown("**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.")
-    st.markdown("**Brazil.** Kochav Koren is a postdoctoral researcher in the [Graduate Program in Communication and Semiotics](https://www.pucsp.br/pos-graduacao/mestrado-doutorado/comunicacao-e-semiotica) at the Pontifical Catholic University of São Paulo (PUC-SP). He thanks his postdoctoral supervisor, José Luiz Aidar Prado, for his guidance.")
-    st.caption("These are the author’s affiliations and personal acknowledgments, not institutional sponsorship or endorsement.")
-    st.markdown("#### Methodological acknowledgment")
-    st.markdown("Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer, Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.")
-    st.info("A missing entry does not show that a jurisdiction has no rule.")
+    st.markdown(tr('#### What comes next in Europe'))
+    st.write(tr('Germany is the pilot’s only EU member-state case. EU-level instruments are a separate layer, not evidence of coverage in other member states. The next phase we plan is a country-by-country qualitative comparison: read official texts in context, check how EU and national rules interact, and document what each source does and does not support.'))
+    st.markdown(tr('#### About the project'))
+    st.markdown(tr('**United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.'))
+    st.markdown(tr('**Brazil.** Kochav Koren is a postdoctoral researcher in the [Graduate Program in Communication and Semiotics](https://www.pucsp.br/pos-graduacao/mestrado-doutorado/comunicacao-e-semiotica) at the Pontifical Catholic University of São Paulo (PUC-SP). He thanks his postdoctoral supervisor, José Luiz Aidar Prado, for his guidance.'))
+    st.caption(tr('These are the author’s affiliations and personal acknowledgments, not institutional sponsorship or endorsement.'))
+    st.markdown(tr('#### Methodological acknowledgment'))
+    st.markdown(tr('Our documentation draws on the open-research-infrastructure editorial by Silke Fürst, Johannes Breuer, Dimitri Prandner, Christian Strippel, Christian Schwarzenegger, and Erik Koenen. [*A Format of Its Own*](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581) informs how we make each record traceable to its source and exact passage, show the limits of a search, and document corrections. QUALI Health is Kochav Koren’s project; this acknowledgment credits a published methodological influence, not a collaboration or endorsement.'))
+    st.info(tr('A missing entry does not show that a jurisdiction has no rule.'))
     st.markdown(
-        f"[Codebook]({GITHUB}/blob/main/CODEBOOK.md) · "
-        f"[Coverage and limits]({GITHUB}/blob/main/COVERAGE.md) · "
-        f"[Suggest a correction]({GITHUB}/blob/main/CONTRIBUTING.md)"
+        tr('[Codebook]({0}/blob/main/CODEBOOK.md) · [Coverage and limits]({1}/blob/main/COVERAGE.md) · [Suggest a correction]({2}/blob/main/CONTRIBUTING.md)', GITHUB, GITHUB, GITHUB)
     )
+
+
+LOCALES = {"en": "English", "pt-BR": "🇧🇷 Português", "de": "🇩🇪 Deutsch"}
+
+
+@st.cache_data
+def locale_catalog():
+    return json.loads((ROOT / "locales" / "ui.json").read_text(encoding="utf-8"))
+
+
+def tr(text, *args):
+    language = st.session_state.get("qh_language", "en")
+    localized = text if language == "en" else locale_catalog().get(language, {}).get(text, text)
+    return localized.format(*args) if args else localized
+
+
+def set_language():
+    st.session_state["qh_language"] = st.session_state.get("qh_language_choice") or "en"
 
 
 def render_logo():
+    brand, languages = st.columns([1.4, 1], vertical_alignment="center")
+    with brand:
+        render_wordmark()
+    with languages:
+        active = st.session_state.get("qh_language", "en")
+        st.pills(
+            "Language / Idioma / Sprache", tuple(LOCALES),
+            default=active, format_func=LOCALES.__getitem__,
+            selection_mode="single", key="qh_language_choice", on_change=set_language,
+            label_visibility="collapsed",
+        )
+
+
+def render_wordmark():
     mark = b64encode(MARK.read_bytes()).decode("ascii")
     st.html(
         '<div style="display:flex;align-items:center;gap:0.65rem;max-width:100%;">'
@@ -478,13 +493,11 @@ RESEARCH_MAP_LAND = json.loads(
 
 
 def render_research_entry(records):
-    st.header("What’s your case?")
+    st.header(tr('What’s your case?'))
     st.info(
-        "**No personal health information. No IP tracking by this app.** "
-        "There is nothing to type or upload. Your selections only filter public documents. "
-        "The map does not use your location."
+        tr('**No personal health information. No IP tracking by this app.** There is nothing to type or upload. Your selections only filter public documents. The map does not use your location.')
     )
-    situation = st.selectbox("Choose a situation", tuple(SCENARIOS), index=None, placeholder="Select a situation")
+    situation = st.selectbox(tr('Choose a situation'), tuple(SCENARIOS), index=None, placeholder=tr('Select a situation'), format_func=tr)
     points = [
         {"country": "United States", "lon": -100, "lat": 37},
         {"country": "Brazil", "lon": -52, "lat": -13},
@@ -504,19 +517,19 @@ def render_research_entry(records):
         map_style=None,
         tooltip={"text": "{country}"},
     )
-    st.caption("Choose a country on the map or from the list. The dots show research modules, not individual cases.")
+    st.caption(tr('Choose a country on the map or from the list. The dots show research modules, not individual cases.'))
     event = st.pydeck_chart(
         map_chart, height=255, on_select="rerun", key="research_map",
-        alt="Map of four research modules: Brazil, Germany, United Kingdom, and United States. The same options are in the list below.",
+        alt=tr('Map of four research modules: Brazil, Germany, United Kingdom, and United States. The same options are in the list below.'),
     )
-    st.caption("Land outlines: [Natural Earth](https://www.naturalearthdata.com/).")
+    st.caption(tr('Land outlines: [Natural Earth](https://www.naturalearthdata.com/).'))
     marker = event.selection.objects.get("country_modules", [])
     mapped = marker[0].get("country", "") if marker else ""
     modules = ("All four country modules", *MODULES)
     country = st.selectbox(
-        "Choose a country", modules,
+        tr('Choose a country'), modules,
         index=modules.index(mapped) if mapped in modules else 0,
-        key=f"research_country_{mapped}",
+        key=f"research_country_{mapped}", format_func=tr,
     )
     jurisdiction = ""
     if country in MODULES:
@@ -524,14 +537,14 @@ def render_research_entry(records):
         present = set(filter_catalog(records, (country,))["jurisdiction"])
         codes = sorted(present | set(places), key=lambda code: places.get(code, code))
         jurisdiction = st.selectbox(
-            TERRITORY_LABELS[country], ("", *codes),
+            tr(TERRITORY_LABELS[country]), ("", *codes),
             format_func=lambda code: (
-                (places.get(code, code) + ("" if code in present else " · no entries yet"))
-                if code else "All jurisdictions in this module"
+                (places.get(code, code) + ("" if code in present else " · " + tr("no entries yet")))
+                if code else tr("All jurisdictions in this module")
             ),
             key=f"research_jurisdiction_{country}",
         )
-    if st.button("Search public records", type="primary", disabled=situation is None):
+    if st.button(tr('Search public records'), type="primary", disabled=situation is None):
         st.session_state["research_filters"] = (country, jurisdiction, situation)
         st.switch_page(protections_page, query_params={"view": "search"})
 
@@ -569,141 +582,130 @@ def comparison_groups(records, scenario_ids=()):
 
 def render_policy_comparison(records):
     with st.container(key="policy_comparison"):
-        st.header("One question, four countries")
-        st.write("Compare what public documents say in Brazil, Germany, the United Kingdom, and the United States.")
-        st.caption("No personal details needed. Choose a question; the app only filters public documents.")
+        st.header(tr('One question, four countries'))
+        st.write(tr('Compare what public documents say in Brazil, Germany, the United Kingdom, and the United States.'))
+        st.caption(tr('No personal details needed. Choose a question; the app only filters public documents.'))
         choices = tuple(SCENARIOS)
         situation = st.selectbox(
-            "Choose a question to compare",
+            tr('Choose a question to compare'),
             choices,
             index=None,
-            placeholder="Select a question",
+            placeholder=tr('Select a question'),
             format_func=lambda choice: (
-                "Browse all public records" if not SCENARIOS[choice][1] else SCENARIOS[choice][0]
+                tr("Browse all public records") if not SCENARIOS[choice][1] else tr(SCENARIOS[choice][0])
             ),
             key="compare_policy_question",
         )
         if situation is None:
-            st.caption("Read the same question across all four modules, then open the exact source.")
+            st.caption(tr('Read the same question across all four modules, then open the exact source.'))
             return
         question, starting_ids, cue = SCENARIOS[situation]
-        st.write(question)
-        st.caption(cue)
+        st.write(tr(question))
+        st.caption(tr(cue))
         grouped = comparison_groups(records, starting_ids)
-        st.caption("These are starting passages from a provisional pilot. No match does not mean no protection.")
+        st.caption(tr('These are starting passages from a provisional pilot. No match does not mean no protection.'))
         columns = st.columns(2)
         for i, (country, passages) in enumerate(grouped.items()):
             with columns[i % 2]:
-                with st.expander(f"{country} · {len(passages)} related passages"):
+                with st.expander(tr('{0} · {1} related passages', tr(country), len(passages))):
                     if passages.empty:
-                        st.write("No starting passage in this selection. Try browsing all public records.")
+                        st.write(tr('No starting passage in this selection. Try browsing all public records.'))
                         continue
                     entries = passages.set_index("working_id", drop=False)
                     selected_record = st.selectbox(
-                        f"Passage in {country}",
+                        tr('Passage in {0}', tr(country)),
                         entries.index.tolist(),
                         format_func=lambda code: f"{entries.at[code, 'jurisdiction']} · {entries.at[code, 'measure_or_instrument']}",
                         key=f"compare_passage_{country}",
                     )
                     entry = entries.loc[selected_record]
                     st.caption(f"{entry['jurisdiction']} · {entry['legal_force']} · {entry['review_status']}")
-                    value("What the institution must or is advised to do", entry["institutional_duty"])
-                    value("What a person can do", entry["patient_option"])
-                    value("Practical route, if recorded", entry["practical_channel"])
-                    value("When this applies", entry["trigger"])
-                    value("Exceptions and limits", entry["exceptions_and_limits"])
-                    value("Exact passage", entry["exact_locator"])
-                    value("How far the comparison goes", entry["comparability_note"])
-                    st.caption(f"Source check: {entry['checked_on'].split(' ')[0] or 'Not recorded'} · {research_provenance(country)}")
+                    value(tr('What the institution must or is advised to do'), entry["institutional_duty"])
+                    value(tr('What a person can do'), entry["patient_option"])
+                    value(tr('Practical route, if recorded'), entry["practical_channel"])
+                    value(tr('When this applies'), entry["trigger"])
+                    value(tr('Exceptions and limits'), entry["exceptions_and_limits"])
+                    value(tr('Exact passage'), entry["exact_locator"])
+                    value(tr('How far the comparison goes'), entry["comparability_note"])
+                    st.caption(tr('Source check: {0} · {1}', entry['checked_on'].split(' ')[0] or tr("Not recorded"), tr(research_provenance(country))))
                     if safe_https(entry["official_url"]):
-                        st.link_button("Read the official source", entry["official_url"])
+                        st.link_button(tr('Read the official source'), entry["official_url"])
 
 
 def render_home():
     st.set_page_config(
-        page_title="Who bears the burden of AI in health? | QUALI Health", page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
+        page_title=tr('Who bears the burden of AI in health? | QUALI Health'), page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
     )
     render_logo()
     apply_comparison_theme()
     with st.container(key="home_primary_title"):
-        st.title("Who bears the burden of AI in health?")
+        st.title(tr('Who bears the burden of AI in health?'))
         st.write(
-            "When AI shapes a health record, a recommendation, or a decision, who has to find out "
-            "what happened and work out how to challenge it?"
+            tr('When AI shapes a health record, a recommendation, or a decision, who has to find out what happened and work out how to challenge it?')
         )
-        st.caption("QUALI Health · An open-source pilot by Kochav Koren")
-    st.header("How real is AI’s presence in your experience of health?")
+        st.caption(tr('QUALI Health · An open-source pilot by Kochav Koren'))
+    st.header(tr('How real is AI’s presence in your experience of health?'))
     st.write(
-        "You feel a pain that won’t go away. A health app asks what you’re feeling before you "
-        "speak to anyone. Where did AI enter that experience, and what did it change?"
+        tr('You feel a pain that won’t go away. A health app asks what you’re feeling before you speak to anyone. Where did AI enter that experience, and what did it change?')
     )
 
-    st.markdown("### Compare the same experience in two places")
-    st.write("The same fictional breach. Two different routes for asking what happened.")
+    st.markdown(tr('### Compare the same experience in two places'))
+    st.write(tr('The same fictional breach. Two different routes for asking what happened.'))
     ceara, germany = st.columns(2)
     with ceara:
         with st.container(key="case_fortaleza"):
-            st.markdown("#### Fortaleza, Ceará, Brazil")
-            st.write("A clinic’s copy of your heart-rate history leaks. Who should tell you?")
-            st.page_link(protections_page, label="Read the Fortaleza case", query_params={"case": "fortaleza"})
+            st.markdown(tr('#### Fortaleza, Ceará, Brazil'))
+            st.write(tr('A clinic’s copy of your heart-rate history leaks. Who should tell you?'))
+            st.page_link(protections_page, label=tr('Read the Fortaleza case'), query_params={"case": "fortaleza"})
     with germany:
         with st.container(key="case_stuttgart"):
-            st.markdown("#### Stuttgart, Baden-Württemberg, Germany")
-            st.write("The same breach. Which steps are still yours to take?")
-            st.page_link(protections_page, label="Read the Stuttgart case", query_params={"case": "stuttgart"})
-    st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
+            st.markdown(tr('#### Stuttgart, Baden-Württemberg, Germany'))
+            st.write(tr('The same breach. Which steps are still yours to take?'))
+            st.page_link(protections_page, label=tr('Read the Stuttgart case'), query_params={"case": "stuttgart"})
+    st.page_link(protections_page, label=tr('What protections apply where you live?'), icon=":material/arrow_forward:")
     records, sources, searches = load_catalog()
     render_policy_comparison(records)
     st.divider()
-    with st.expander("About the project: origin, AI use, ethics, and OSF"):
+    with st.expander(tr('About the project: origin, AI use, ethics, and OSF')):
         st.write(
-            "We study who can make sense of and use public protections when AI enters an experience "
-            "of health. AI literacy is also a public responsibility: institutions should explain what "
-            "AI did, who is accountable, and where someone can turn."
+            tr('We study who can make sense of and use public protections when AI enters an experience of health. AI literacy is also a public responsibility: institutions should explain what AI did, who is accountable, and where someone can turn.')
         )
-        st.markdown("### Where QUALI Health began")
-        st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
-        st.write("Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.")
-        ai_tab, ethics_tab = st.tabs(("Use of AI", "Research ethics and OSF"))
+        st.markdown(tr('### Where QUALI Health began'))
+        st.write(tr('QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?'))
+        st.write(tr('Conversations with social work researchers helped sharpen that question. The committee experience and those conversations are starting points, not sources of data for this catalog. The catalog draws on public policy documents. No personal stories, patient records, or committee discussions are published here.'))
+        ai_tab, ethics_tab = st.tabs((tr('Use of AI'), tr('Research ethics and OSF')))
         with ai_tab:
-            st.markdown("### How this site and its research were made")
-            st.write("This website’s design, code, and text were produced with AI under Kochav Koren’s supervision. Koren set the research question and editorial direction, drawing on his own experience of listening. How the site was built is separate from how the policy research was done.")
-            st.markdown("**Policy research:** The United States and Brazil modules were researched without AI assistance, as reported by Koren. The United Kingdom and Germany modules used AI assistance. Where the role of AI was not recorded for a particular entry, the record says so.")
+            st.markdown(tr('### How this site and its research were made'))
+            st.write(tr('This website’s design, code, and text were produced with AI under Kochav Koren’s supervision. Koren set the research question and editorial direction, drawing on his own experience of listening. How the site was built is separate from how the policy research was done.'))
+            st.markdown(tr('**Policy research:** The United States and Brazil modules were researched without AI assistance, as reported by Koren. The United Kingdom and Germany modules used AI assistance. Where the role of AI was not recorded for a particular entry, the record says so.'))
         with ethics_tab:
-            st.markdown("#### Bioethics: privacy by design")
+            st.markdown(tr('#### Bioethics: privacy by design'))
             st.write(
-                "You should not have to give up privacy to learn how to protect it. "
-                "This tool lets you look up public rules without telling us anything about your own health."
+                tr('You should not have to give up privacy to learn how to protect it. This tool lets you look up public rules without telling us anything about your own health.')
             )
             st.markdown(
-                "- **No personal health information.** There are no text fields or uploads. "
-                "Choose a general situation and jurisdiction; those selections only filter public documents.\n"
-                "- **No location lookup.** The map uses bundled geographic outlines and fixed markers for research modules. "
-                "It does not ask for your location or load tiles from an external map provider.\n"
-                "- **No IP tracking by the app.** The application does not read, log, or use visitor IP addresses. "
-                "The hosting infrastructure handles the technical connection separately. This is not a claim that "
-                "the host keeps no connection logs or a certification of legal compliance."
+                tr('- **No personal health information.** There are no text fields or uploads. Choose a general situation and jurisdiction; those selections only filter public documents.\n- **No location lookup.** The map uses bundled geographic outlines and fixed markers for research modules. It does not ask for your location or load tiles from an external map provider.\n- **No IP tracking by the app.** The application does not read, log, or use visitor IP addresses. The hosting infrastructure handles the technical connection separately. This is not a claim that the host keeps no connection logs or a certification of legal compliance.')
             )
-            st.markdown("#### Research ethics: what belongs in the dataset")
-            st.write("The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.")
-            st.write("This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.")
+            st.markdown(tr('#### Research ethics: what belongs in the dataset'))
+            st.write(tr('The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.'))
+            st.write(tr('This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.'))
             st.markdown("#### Open Science Framework (OSF)")
-            st.info("OSF archive planned. The public working files are available on GitHub; no OSF record has been published yet.")
-            st.write("We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.")
-            st.markdown("[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)")
-        st.markdown("#### Visual identity")
-        st.write("Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.")
-        st.markdown("#### Related manuscript")
-        st.markdown("*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.")
+            st.info(tr('OSF archive planned. The public working files are available on GitHub; no OSF record has been published yet.'))
+            st.write(tr('We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.'))
+            st.markdown(tr('[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)'))
+        st.markdown(tr('#### Visual identity'))
+        st.write(tr('Forthcoming logo design: Pedro Oliveira. The mark currently shown is provisional.'))
+        st.markdown(tr('#### Related manuscript'))
+        st.markdown(tr('*How U.S. State Laws on Healthcare AI Address Human Judgment and Algorithmic Representation*, co-authored by Kochav Koren and Erik Garrett, draws on part of this research and is under editorial review at *Frontiers in Communication*. It has not been accepted or published by the journal.'))
     with st.expander("Impressum"):
-        st.markdown("**Dr. Kochav Koren** · Creator and research lead, QUALI Health")
-        st.write("Researcher affiliated with the Center for Interpretive and Qualitative Research (CIQR), Duquesne University.")
-        st.write("Postdoctoral researcher in the Graduate Program in Communication and Semiotics, PUC São Paulo (PUC-SP).")
-        st.markdown("Project and media enquiries: [kochavkoren@gmail.com](mailto:kochavkoren@gmail.com).")
-        st.caption("This opens your email app. No enquiry is submitted through this site.")
+        st.markdown(tr('**Dr. Kochav Koren** · Creator and research lead, QUALI Health'))
+        st.write(tr('Researcher affiliated with the Center for Interpretive and Qualitative Research (CIQR), Duquesne University.'))
+        st.write(tr('Postdoctoral researcher in the Graduate Program in Communication and Semiotics, PUC São Paulo (PUC-SP).'))
+        st.markdown(tr('Project and media enquiries: [kochavkoren@gmail.com](mailto:kochavkoren@gmail.com).'))
+        st.caption(tr('This opens your email app. No enquiry is submitted through this site.'))
     render_research_entry(records)
     st.divider()
-    downloads, method = st.tabs(("Download data", "Read the method"))
+    downloads, method = st.tabs((tr('Download data'), tr('Read the method')))
     with downloads:
         render_downloads(records, sources, searches)
     with method:
@@ -712,120 +714,90 @@ def render_home():
 
 
 def render_fortaleza_example(*, expanded=False):
-    with st.expander("Try an example: When heart-rate data leaks in Fortaleza, Ceará, Brazil", expanded=expanded):
-        st.caption("Fictional example. No patient records are used. This is not a report about any real product, service, or incident.")
+    with st.expander(tr('Try an example: When heart-rate data leaks in Fortaleza, Ceará, Brazil'), expanded=expanded):
+        st.caption(tr('Fictional example. No patient records are used. This is not a report about any real product, service, or incident.'))
         st.write(
-            "You live in Fortaleza, Ceará, Brazil. You have a heart condition and track your heart "
-            "rate on a smartwatch. At a visit, you choose to share that history with your clinic. "
-            "The clinic uses AI to draft a summary without telling you. Later, a security breach "
-            "exposes a copy of the clinic’s records. A coworker sees your name and heart-rate history "
-            "in a file that was passed around. You now have to explain something about your health "
-            "that you had chosen not to share at work."
+            tr('You live in Fortaleza, Ceará, Brazil. You have a heart condition and track your heart rate on a smartwatch. At a visit, you choose to share that history with your clinic. The clinic uses AI to draft a summary without telling you. Later, a security breach exposes a copy of the clinic’s records. A coworker sees your name and heart-rate history in a file that was passed around. You now have to explain something about your health that you had chosen not to share at work.')
         )
-        st.markdown("#### What can I ask the clinic?")
+        st.markdown(tr('#### What can I ask the clinic?'))
         st.markdown(
-            "- Which of my records were exposed, and who can tell me what happened?\n"
-            "- Did anyone review the AI-generated summary before it went into my record?\n"
-            "- How can I see the summary and ask for a correction?"
+            tr('- Which of my records were exposed, and who can tell me what happened?\n- Did anyone review the AI-generated summary before it went into my record?\n- How can I see the summary and ask for a correction?')
         )
-        st.caption("The use of AI and the security breach raise different questions. One does not establish the cause of the other.")
-        st.markdown("#### What does the public record say?")
-        st.write("Read the state and federal sources separately. Neither tells you what happened in this fictional case.")
+        st.caption(tr('The use of AI and the security breach raise different questions. One does not establish the cause of the other.'))
+        st.markdown(tr('#### What does the public record say?'))
+        st.write(tr('Read the state and federal sources separately. Neither tells you what happened in this fictional case.'))
         st.markdown(
-            "**Ceará.** [Law No. 17,611/2021, arts. 2–3](https://www2.al.ce.gov.br/legislativo/legislacao5/leis2021/17611.htm) "
-            "sets general AI requirements about privacy, control over supplied data, and human oversight. "
-            "The passage in our catalog does not describe a specific clinical route for challenging an AI-drafted note."
+            tr('**Ceará.** [Law No. 17,611/2021, arts. 2–3](https://www2.al.ce.gov.br/legislativo/legislacao5/leis2021/17611.htm) sets general AI requirements about privacy, control over supplied data, and human oversight. The passage in our catalog does not describe a specific clinical route for challenging an AI-drafted note.')
         )
         st.markdown(
-            "**Brazil.** The [General Data Protection Law (LGPD), arts. 5, 11, 18 and 48](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) "
-            "treats identifiable health data as sensitive and provides rights such as access and correction. "
-            "Article 48 requires the data controller to notify the national data protection authority and "
-            "affected people when an incident may pose a relevant risk or cause relevant harm."
+            tr('**Brazil.** The [General Data Protection Law (LGPD), arts. 5, 11, 18 and 48](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) treats identifiable health data as sensitive and provides rights such as access and correction. Article 48 requires the data controller to notify the national data protection authority and affected people when an incident may pose a relevant risk or cause relevant harm.')
         )
-        st.markdown("#### What remains open?")
+        st.markdown(tr('#### What remains open?'))
         st.write(
-            "What would you need to know to tell whether someone reviewed the summary, or to find "
-            "the clinic’s route for asking for a correction?"
+            tr('What would you need to know to tell whether someone reviewed the summary, or to find the clinic’s route for asking for a correction?')
         )
         st.caption(
-            "Not stated in this source is different from not yet checked. Neither means a protection "
-            "or a route for raising a concern does not exist."
+            tr('Not stated in this source is different from not yet checked. Neither means a protection or a route for raising a concern does not exist.')
         )
         st.caption(
-            "To find the state passage below, select Brazil, then Ceará. Choose “Browse all situations” "
-            "to see the general AI rule. Article 48 is linked here for this example, not presented as a newly coded catalog entry."
+            tr('To find the state passage below, select Brazil, then Ceará. Choose “Browse all situations” to see the general AI rule. Article 48 is linked here for this example, not presented as a newly coded catalog entry.')
         )
 
 
 def render_stuttgart_example(*, expanded=False):
-    with st.expander("Compare: The same fictional breach in Stuttgart, Baden-Württemberg, Germany", expanded=expanded):
-        st.caption("Fictional example. No real clinic, person, or incident is described.")
+    with st.expander(tr('Compare: The same fictional breach in Stuttgart, Baden-Württemberg, Germany'), expanded=expanded):
+        st.caption(tr('Fictional example. No real clinic, person, or incident is described.'))
         st.write(
-            "Imagine the same experience in Stuttgart. You share your smartwatch heart-rate history "
-            "with your clinic. It uses AI to draft a note without telling you. A breach later exposes "
-            "the clinic’s copy, and someone at work sees it. You did not cause the breach."
+            tr('Imagine the same experience in Stuttgart. You share your smartwatch heart-rate history with your clinic. It uses AI to draft a note without telling you. A breach later exposes the clinic’s copy, and someone at work sees it. You did not cause the breach.')
         )
-        st.markdown("#### What can I ask the clinic?")
+        st.markdown(tr('#### What can I ask the clinic?'))
         st.markdown(
-            "- What was exposed, and who is the contact for more information?\n"
-            "- What are the likely consequences, and what has the clinic done to limit the harm?\n"
-            "- Did someone review the AI-drafted note, and how can I ask for a correction?"
+            tr('- What was exposed, and who is the contact for more information?\n- What are the likely consequences, and what has the clinic done to limit the harm?\n- Did someone review the AI-drafted note, and how can I ask for a correction?')
         )
-        st.markdown("#### What does the public record say?")
+        st.markdown(tr('#### What does the public record say?'))
         st.markdown(
-            "**European Union.** [GDPR, arts. 33–34 and 77](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) "
-            "sets the threshold for telling affected people: likely high risk, subject to exceptions. "
-            "When notice is required, it must identify a contact, explain likely consequences, and describe "
-            "what the controller has done or plans to do. Article 77 provides a right to complain to a supervisory authority."
+            tr('**European Union.** [GDPR, arts. 33–34 and 77](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) sets the threshold for telling affected people: likely high risk, subject to exceptions. When notice is required, it must identify a contact, explain likely consequences, and describe what the controller has done or plans to do. Article 77 provides a right to complain to a supervisory authority.')
         )
         st.markdown(
-            "**Baden-Württemberg.** The [state data protection authority’s complaint page](https://www.baden-wuerttemberg.datenschutz.de/beschwerde/) "
-            "names the authority and provides a way to file a complaint where it is competent. "
-            "This is a regional route for exercising an EU-level right, not a separate regional breach-notification law."
+            tr('**Baden-Württemberg.** The [state data protection authority’s complaint page](https://www.baden-wuerttemberg.datenschutz.de/beschwerde/) names the authority and provides a way to file a complaint where it is competent. This is a regional route for exercising an EU-level right, not a separate regional breach-notification law.')
         )
-        st.markdown("#### What remains open?")
+        st.markdown(tr('#### What remains open?'))
         st.write(
-            "Did the clinic notify the person in time and in language they could understand? "
-            "Could they file a complaint without help, and did it lead to a correction? The public rules and forms cannot answer those questions."
+            tr('Did the clinic notify the person in time and in language they could understand? Could they file a complaint without help, and did it lead to a correction? The public rules and forms cannot answer those questions.')
         )
 
 
 def render_comparison():
-    st.markdown("### Where does the work fall?")
+    st.markdown(tr('### Where does the work fall?'))
     st.markdown(
-        "**Fortaleza.** Brazil’s LGPD requires notice to affected people for incidents that may pose a relevant "
-        "risk or cause relevant harm. The [ANPD’s petition route](https://www.gov.br/anpd/pt-br/fluxo-da-peticao-do-titular) "
-        "explains how to bring an unresolved personal-data request to the national authority after first seeking an answer from the controller."
+        tr('**Fortaleza.** Brazil’s LGPD requires notice to affected people for incidents that may pose a relevant risk or cause relevant harm. The [ANPD’s petition route](https://www.gov.br/anpd/pt-br/fluxo-da-peticao-do-titular) explains how to bring an unresolved personal-data request to the national authority after first seeking an answer from the controller.')
     )
     st.markdown(
-        "**Stuttgart.** The GDPR requires notice to affected people when high risk is likely, subject to exceptions. "
-        "The regional authority posts a complaint route, making it possible to identify an office and a form without first finding the name of the law."
+        tr('**Stuttgart.** The GDPR requires notice to affected people when high risk is likely, subject to exceptions. The regional authority posts a complaint route, making it possible to identify an office and a form without first finding the name of the law.')
     )
     st.write(
-        "These are different documented routes, not a ranking of protection. The question of injustice is how "
-        "much of the work of understanding the breach and seeking a remedy is left to a person who did not cause it. "
-        "The sources show the published steps; they do not show outcomes or how easy those steps are in practice."
+        tr('These are different documented routes, not a ranking of protection. The question of injustice is how much of the work of understanding the breach and seeking a remedy is left to a person who did not cause it. The sources show the published steps; they do not show outcomes or how easy those steps are in practice.')
     )
 
 
 def render_protections():
     st.set_page_config(
-        page_title="What protections apply where you live? | QUALI Health", page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
+        page_title=tr('What protections apply where you live? | QUALI Health'), page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
     )
     render_logo()
     apply_comparison_theme()
-    st.page_link(home_page, label="Back to QUALI Health", icon=":material/arrow_back:")
-    st.title("What protections apply where you live?")
+    st.page_link(home_page, label=tr('Back to QUALI Health'), icon=":material/arrow_back:")
+    st.title(tr('What protections apply where you live?'))
     st.write(
-        "Start with what happened and where. Follow the public record to see what it explains and what it leaves open."
+        tr('Start with what happened and where. Follow the public record to see what it explains and what it leaves open.')
     )
-    st.caption("The catalog shows what the public record says, not what happened to you or what applies to every case.")
-    st.caption("Your choices only filter public sources. This app does not ask for personal health information or track IP addresses.")
+    st.caption(tr('The catalog shows what the public record says, not what happened to you or what applies to every case.'))
+    st.caption(tr('Your choices only filter public sources. This app does not ask for personal health information or track IP addresses.'))
     selected_case = st.query_params.get("case")
     defaults = st.session_state.get("research_filters") if st.query_params.get("view") == "search" else None
     records, _, _ = load_catalog()
     if defaults:
-        st.header("Explore matching public records")
+        st.header(tr('Explore matching public records'))
         render_explorer(records, defaults)
         st.divider()
     with st.container(key="case_comparison"):
@@ -841,20 +813,19 @@ def render_footer():
     st.divider()
     with st.container(key="site_footer"):
         st.caption(
-            "Provisional coding. Independent second review is pending. Not a comprehensive "
-            "legal inventory or legal advice. No patient records are included."
+            tr('Provisional coding. Independent second review is pending. Not a comprehensive legal inventory or legal advice. No patient records are included.')
         )
-        st.caption("Repository documentation was inspired by [Fürst, Breuer, and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).")
+        st.caption(tr('Repository documentation was inspired by [Fürst, Breuer, and colleagues](https://www.cogitatiopress.com/mediaandcommunication/article/view/13581).'))
         st.caption(
-            "The app does not log or use visitor IP addresses. Hosting infrastructure handles the "
-            "technical connection separately from the app."
+            tr('The app does not log or use visitor IP addresses. Hosting infrastructure handles the technical connection separately from the app.')
         )
-        st.markdown(f"[View the project on GitHub]({GITHUB})")
-        st.caption("Dr. Kochav Koren · Feito com afeto em Pittsburgh 🌉 ❤️")
+        st.markdown(tr('[View the project on GitHub]({0})', GITHUB))
+        st.caption(tr('Dr. Kochav Koren · Feito com afeto em Pittsburgh 🌉 ❤️'))
 
 
 if __name__ == "__main__":
     st.set_page_config(layout="wide")
     home_page = st.Page(render_home, title="QUALI Health", default=True)
-    protections_page = st.Page(render_protections, title="Explore protections", url_path="protections")
+    protections_page = st.Page(render_protections, title=tr("Explore protections"), url_path="protections")
     st.navigation([home_page, protections_page], position="hidden").run()
+
