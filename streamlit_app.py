@@ -460,6 +460,19 @@ def render_home():
     )
     st.caption("QUALI Health · A public research pilot by Kochav Koren")
     records, sources, searches = load_catalog()
+    st.markdown("### Compare the same experience in two places")
+    st.write("If you did nothing wrong, why is it your job to find out what happened to your health data?")
+    ceara, germany = st.columns(2)
+    with ceara:
+        with st.container(border=True):
+            st.markdown("#### Fortaleza, Ceará, Brazil")
+            st.write("Your clinic’s copy of the heart-rate records you shared is exposed. Who should tell you, and where can you turn if the clinic does not help?")
+            st.page_link(protections_page, label="Read the Fortaleza case", query_params={"case": "fortaleza"})
+    with germany:
+        with st.container(border=True):
+            st.markdown("#### Stuttgart, Baden-Württemberg, Germany")
+            st.write("The same fictional breach, with a different set of public rules and complaint routes. What work still falls to you?")
+            st.page_link(protections_page, label="Read the Stuttgart case", query_params={"case": "stuttgart"})
     st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
     st.markdown("### Where QUALI Health began")
     st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
@@ -487,8 +500,8 @@ def render_home():
     render_footer()
 
 
-def render_fortaleza_example():
-    with st.expander("Try an example: When heart-rate data leaks in Fortaleza, Ceará, Brazil"):
+def render_fortaleza_example(*, expanded=False):
+    with st.expander("Try an example: When heart-rate data leaks in Fortaleza, Ceará, Brazil", expanded=expanded):
         st.caption("Fictional example. No patient records are used. This is not a report about any real product, service, or incident.")
         st.write(
             "You live in Fortaleza, Ceará, Brazil. You have a heart condition and track your heart "
@@ -533,6 +546,57 @@ def render_fortaleza_example():
         )
 
 
+def render_stuttgart_example(*, expanded=False):
+    with st.expander("Compare: The same fictional breach in Stuttgart, Baden-Württemberg, Germany", expanded=expanded):
+        st.caption("Fictional example. No real clinic, person, or incident is described.")
+        st.write(
+            "Imagine the same experience in Stuttgart. You share your smartwatch heart-rate history "
+            "with your clinic. It uses AI to draft a note without telling you. A breach later exposes "
+            "the clinic’s copy, and someone at work sees it. You did not cause the breach."
+        )
+        st.markdown("#### What can I ask the clinic?")
+        st.markdown(
+            "- What was exposed, and who is the contact for more information?\n"
+            "- What are the likely consequences, and what has the clinic done to limit the harm?\n"
+            "- Did someone review the AI-drafted note, and how can I ask for a correction?"
+        )
+        st.markdown("#### What does the public record say?")
+        st.markdown(
+            "**European Union.** [GDPR, arts. 33–34 and 77](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) "
+            "sets the threshold for telling affected people: likely high risk, subject to exceptions. "
+            "When notice is required, it must identify a contact, explain likely consequences, and describe "
+            "what the controller has done or plans to do. Article 77 provides a right to complain to a supervisory authority."
+        )
+        st.markdown(
+            "**Baden-Württemberg.** The [state data protection authority’s complaint page](https://www.baden-wuerttemberg.datenschutz.de/beschwerde/) "
+            "names the authority and provides a way to file a complaint where it is competent. "
+            "This is a regional route for exercising an EU-level right, not a separate regional breach-notification law."
+        )
+        st.markdown("#### What remains open?")
+        st.write(
+            "Did the clinic notify the person in time and in language they could understand? "
+            "Could they file a complaint without help, and did it lead to a correction? The public rules and forms cannot answer those questions."
+        )
+
+
+def render_comparison():
+    st.markdown("### Where does the work fall?")
+    st.markdown(
+        "**Fortaleza.** Brazil’s LGPD requires notice to affected people for incidents that may pose a relevant "
+        "risk or cause relevant harm. The [ANPD’s petition route](https://www.gov.br/anpd/pt-br/fluxo-da-peticao-do-titular) "
+        "explains how to bring an unresolved personal-data request to the national authority after first seeking an answer from the controller."
+    )
+    st.markdown(
+        "**Stuttgart.** The GDPR requires notice to affected people when high risk is likely, subject to exceptions. "
+        "The regional authority posts a complaint route, making it possible to identify an office and a form without first finding the name of the law."
+    )
+    st.write(
+        "These are different documented routes, not a ranking of protection. The question of injustice is how "
+        "much of the work of understanding the breach and seeking a remedy is left to a person who did not cause it. "
+        "The sources show the published steps; they do not show outcomes or how easy those steps are in practice."
+    )
+
+
 def render_protections():
     st.set_page_config(page_title="What protections apply where you live? | QUALI Health")
     render_logo()
@@ -547,7 +611,10 @@ def render_protections():
         "The comparison asks more than whether a safeguard exists on paper: how clearly is it "
         "explained, what does someone have to do to use it, and what has not been verified?"
     )
-    render_fortaleza_example()
+    selected_case = st.query_params.get("case")
+    render_fortaleza_example(expanded=selected_case == "fortaleza")
+    render_stuttgart_example(expanded=selected_case == "stuttgart")
+    render_comparison()
     records, _, _ = load_catalog()
     render_explorer(records)
     render_footer()
