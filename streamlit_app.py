@@ -11,6 +11,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
+MARK = ROOT / "docs" / "assets" / "quali-health-mark.svg"
 GITHUB = "https://github.com/kochavnobre/qualihealth"
 BOOK = (
     "https://editoraappris.com.br/produto/"
@@ -528,7 +529,9 @@ def render_research_entry(records):
 
 
 def render_home():
-    st.set_page_config(page_title="Who bears the burden of AI in health? | QUALI Health", layout="centered")
+    st.set_page_config(
+        page_title="Who bears the burden of AI in health? | QUALI Health", page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
+    )
     render_logo()
     st.title("Who bears the burden of AI in health?")
     st.write(
@@ -712,7 +715,9 @@ def render_comparison():
 
 
 def render_protections():
-    st.set_page_config(page_title="What protections apply where you live? | QUALI Health", layout="centered")
+    st.set_page_config(
+        page_title="What protections apply where you live? | QUALI Health", page_icon=MARK.read_text(encoding="utf-8"), layout="centered",
+    )
     render_logo()
     st.page_link(home_page, label="Back to QUALI Health", icon=":material/arrow_back:")
     st.title("What protections apply where you live?")
