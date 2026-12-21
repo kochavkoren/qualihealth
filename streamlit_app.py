@@ -1,3 +1,5 @@
+"""QUALI Health: a question-first explorer for the public research pilot."""
+
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -7,46 +9,83 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 GITHUB = "https://github.com/kochavnobre/qualihealth"
+BOOK = (
+    "https://editoraappris.com.br/produto/"
+    "manual-analogico-do-planejamento-em-ux-figuras-de-interacao-e-o-loop-da-aprendizagem-continua/"
+)
 MODULES = {
     "Brazil": (r"BR-\d+$", "QUALI-Health-Brazil-V3-Public.xlsx"),
-    "Germany": ("P-DE-", "QUALI-Health-Germany-V3-Public.xlsx"),
-    "United Kingdom": ("P-UK-", "QUALI-Health-UK-V3-Public.xlsx"),
+    "Germany": (r"P-DE-", "QUALI-Health-Germany-V3-Public.xlsx"),
+    "United Kingdom": (r"P-UK-", "QUALI-Health-UK-V3-Public.xlsx"),
     "United States": (r"P-\d+$", "QUALI-Health-USA-V8-Public.xlsx"),
+}
+SCENARIOS = {
+    "A visit is recorded or transcribed": (
+        "What can the person find out, decline, or ask someone to review?",
+        ("P-UK-011", "P-UK-012", "P-UK-013", "P-UK-018", "P-UK-019", "P-010", "P-011"),
+        "Distinguish consultation guidance from rules specific to psychotherapy. "
+        "Check who is asked, when, and what the text says happens after a refusal.",
+    ),
+    "A patient receives an AI-generated message": (
+        "How would the patient know, and is there a way to reach a person?",
+        ("P-001", "P-002", "P-005", "P-006", "P-DE-002", "BR-007"),
+        "A general disclosure duty is not the same as a way to contact a human. "
+        "A proposed obligation is not a rule in force.",
+    ),
+    "An automated decision affects care or coverage": (
+        "Who makes the decision, and how can a person challenge it?",
+        ("BR-004", "BR-009", "P-DE-005", "P-UK-001", "P-UK-002", "P-UK-003",
+         "P-003", "P-004", "P-007", "P-008"),
+        "Distinguish a human making the original decision from human review on request. "
+        "Check whether the passage addresses clinical care, insurance, or data processing.",
+    ),
+    "Health data is used or shared": (
+        "What use is allowed, and when can a person object or request a change?",
+        ("BR-001", "BR-002", "BR-003", "P-DE-004", "P-DE-011", "P-DE-013",
+         "P-DE-019", "P-DE-020", "P-UK-004"),
+        "Check the purpose and the legal basis. An objection to a specific research use "
+        "does not necessarily apply to other uses of the record.",
+    ),
+    "Start with my own question": (
+        "What does the public record show about this use of AI?",
+        (),
+        "Start with a term or a law number. Look for the exact passage and what it leaves unanswered.",
+    ),
 }
 
 
-@st.cache_data
+@st.cache_data(ttl=900)
 def load_catalog():
-    provisions = pd.read_csv(DATA / "provisions.csv", dtype=str, keep_default_na=False)
-    sources = pd.read_csv(DATA / "sources.csv", dtype=str, keep_default_na=False)
-    searches = pd.read_csv(DATA / "search-log.csv", dtype=str, keep_default_na=False)
-    provisions = provisions.merge(
+    read = lambda name: pd.read_csv(DATA / name, dtype=str, keep_default_na=False)
+    provisions, sources, searches = read("provisions.csv"), read("sources.csv"), read("search-log.csv")
+    records = provisions.merge(
         sources[["source_id", "official_url", "title_en", "checked_on"]],
         on="source_id",
         how="left",
         validate="many_to_one",
     ).fillna("")
-    return provisions, sources, searches
+    return records, sources, searches
 
 
-def filter_catalog(provisions, countries, query):
+def filter_catalog(records, countries, query, scenario_ids=()):
+    if scenario_ids:
+        records = records.loc[records["working_id"].isin(scenario_ids)]
     if countries:
         patterns = "|".join(MODULES[country][0] for country in countries)
-        provisions = provisions.loc[provisions["working_id"].str.match(patterns)]
+        records = records.loc[records["working_id"].str.match(patterns)]
     for term in query.casefold().split():
-        if provisions.empty:
+        if records.empty:
             break
-        matches = provisions.apply(
+        matches = records.apply(
             lambda row: any(term in str(value).casefold() for value in row), axis=1
-        ).astype(bool)
-        provisions = provisions.loc[matches]
-    return provisions
+        )
+        records = records.loc[matches.astype(bool)]
+    return records
 
 
 def value(label, content):
-    if content:
-        st.markdown(f"**{label}**")
-        st.text(content)
+    st.markdown(f"**{label}**")
+    st.text(content or "Not recorded in this coding entry.")
 
 
 def safe_https(url):
@@ -54,110 +93,158 @@ def safe_https(url):
     return parts.scheme == "https" and bool(parts.hostname) and not parts.username
 
 
-st.set_page_config(page_title="QUALI Health | AI in healthcare policy", layout="wide")
-logo = ROOT / "docs/assets/quali-health-logo.svg"
-if logo.is_file():
-    st.image(str(logo), width=350)
-st.title("QUALI Health")
-st.caption("Public research pilot · Kochav Koren")
-st.markdown(
-    "Before we ask patients to trust AI, ask what the institution lets them "
-    "know, question, or challenge."
-)
-
-provisions, sources, searches = load_catalog()
-stats = st.columns(3)
-stats[0].metric("Country modules", len(MODULES))
-stats[1].metric("Coded passages", len(provisions))
-stats[2].metric("Official source records", len(sources))
-st.caption(
-    "Provisional coding. Independent second review is pending. "
-    "Not an exhaustive legal inventory or legal advice."
-)
-
-explore, download, method = st.tabs(["Explore the catalog", "Download data", "How to use it"])
-
-with explore:
-    countries = st.multiselect("Country modules", tuple(MODULES), placeholder="All countries")
-    query = st.text_input("Search the catalog", placeholder="Try consent, HIPAA, or AB 3030")
-    found = filter_catalog(provisions, countries, query)
-    st.caption(f"{len(found)} of {len(provisions)} coded passages")
-    if found.empty:
-        st.info("No matching passages. Try fewer terms or clear the country filter.")
-    else:
-        labels = {
-            "working_id": "Record",
-            "jurisdiction": "Jurisdiction",
-            "measure_or_instrument": "Measure",
-            "legal_force": "Status",
-            "exact_locator": "Locator",
-            "official_url": "Official source",
-        }
-        st.dataframe(
-            found[list(labels)].rename(columns=labels),
-            hide_index=True,
-            width="stretch",
-            column_config={"Official source": st.column_config.LinkColumn(display_text="Open")},
-        )
-        by_id = found.set_index("working_id")
-        record = st.selectbox(
-            "Read a coded passage",
-            by_id.index.tolist(),
-            format_func=lambda code: f"{code} · {by_id.at[code, 'measure_or_instrument']}",
-        )
-        row = by_id.loc[record]
-        value("What it says", row["institutional_duty"])
-        value("What the patient can do", row["patient_option"])
-        value("Who must act", row["regulated_actor"])
-        value("Exceptions and limits", row["exceptions_and_limits"])
-        value("Source", f"{row['title_en']} · {row['exact_locator']}")
-        if safe_https(row["official_url"]):
-            st.link_button("Read the official source", row["official_url"])
+def render_record(row):
+    st.markdown("#### What this passage supports")
+    st.caption(f"{row['jurisdiction']} · {row['legal_force']} · {row['regulatory_layer']}")
+    value("What the institution must or is advised to do", row["institutional_duty"])
+    value("What a person can do", row["patient_option"])
+    value("Practical route, if recorded", row["practical_channel"])
+    value("When this applies", row["trigger"])
+    value("Exceptions and limits", row["exceptions_and_limits"])
+    with st.expander("Source, comparison, and review details"):
+        value("Responsible actor", row["regulated_actor"])
+        value("Source and exact passage", f"{row['title_en']} · {row['exact_locator']}")
+        value("How far the comparison goes", row["comparability_note"])
         st.caption(
             f"Source {row['source_id']} · Search {row['search_id']} · "
-            f"Last checked: {row['checked_on'] or 'not recorded'}"
+            f"Review: {row['review_status']} · Checked: "
+            f"{row['checked_on'].split(' ')[0] or 'not recorded'}"
+        )
+    if safe_https(row["official_url"]):
+        st.link_button("Read the official source", row["official_url"])
+
+
+def render_journal(situation, question, row):
+    st.markdown("#### What would you check next?")
+    st.caption(
+        "Keep one research question, not a patient history. Do not enter names, "
+        "medical records, or private information. This note stays in this session "
+        "unless you download it."
+    )
+    step = st.text_input("Next question or source to check", key="next_check", max_chars=500)
+    if step.strip():
+        note = (
+            f"# QUALI Health research note\n\n## Situation\n{situation}\n\n"
+            f"## Starting question\n{question}\n\n"
+            f"## Evidence\n{row['working_id']} · {row['measure_or_instrument']}\n"
+            f"{row['exact_locator']}\n{row['official_url']}\n\n"
+            f"## Next check\n{step.strip()}\n"
+        )
+        st.download_button("Download research note", note, "quali-health-note.md", "text/markdown")
+
+
+def render_explorer(records):
+    st.header("Start with a situation")
+    st.write("Choose what is happening. Then ask what each person or institution can do.")
+    situation = st.selectbox("Situation", tuple(SCENARIOS))
+    question, scenario_ids, cue = SCENARIOS[situation]
+    st.markdown(f"**{question}**")
+    st.caption(cue)
+    st.header("Check the evidence")
+    countries = st.multiselect("Country modules", tuple(MODULES), placeholder="All four modules")
+    query = st.text_input("Search the catalog", placeholder="Try consent, HIPAA, or AB 3030")
+    guided = st.checkbox("Limit to this situation’s starting records", value=bool(scenario_ids),
+                        key=f"guided_{situation}", disabled=not scenario_ids)
+    found = filter_catalog(records, countries, query, scenario_ids if guided else ())
+    st.caption(f"{len(found)} of {len(records)} coded passages · preliminary catalog")
+    if found.empty:
+        st.info(
+            "No matching passage in this selection. Broaden the search or clear a filter. "
+            "This result does not mean no rule exists."
+        )
+        return
+
+    by_id = found.set_index("working_id", drop=False)
+    record = st.selectbox(
+        "Choose a passage to read",
+        by_id.index.tolist(),
+        format_func=lambda code: (
+            f"{by_id.at[code, 'jurisdiction']} · {by_id.at[code, 'measure_or_instrument']} "
+            f"· {by_id.at[code, 'exact_locator']}"
+        ),
+    )
+    row = by_id.loc[record]
+    render_record(row)
+    with st.expander("Browse or download the matching passages"):
+        labels = {
+            "working_id": "Record", "jurisdiction": "Jurisdiction",
+            "measure_or_instrument": "Measure", "legal_force": "Status",
+            "exact_locator": "Locator", "official_url": "Official source",
+        }
+        st.dataframe(
+            found[list(labels)].rename(columns=labels), hide_index=True, width="stretch",
+            column_config={"Official source": st.column_config.LinkColumn(display_text="Open")},
         )
         st.download_button(
-            "Download matching passages (.csv)",
-            found.to_csv(index=False),
-            "quali-health-matching-passages.csv",
-            "text/csv",
+            "Download matching passages (.csv)", found.to_csv(index=False),
+            "quali-health-matching-passages.csv", "text/csv",
         )
+    st.divider()
+    render_journal(situation, question, row)
 
-with download:
+
+def render_downloads(records, sources, searches):
+    st.header("Take the evidence with you")
+    st.write(f"{len(records)} coded passages · {len(sources)} official source records · "
+             f"{len(searches)} documented searches")
     for country, (_, filename) in MODULES.items():
         st.download_button(
-            f"Download {country} workbook (.xlsx)",
-            (DATA / filename).read_bytes(),
-            filename,
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            f"Download {country} workbook (.xlsx)", (DATA / filename).read_bytes(),
+            filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
-    st.markdown("**Machine-readable tables**")
+    st.markdown("**CSV tables**")
     for label, filename in (
-        ("Provisions", "provisions.csv"),
-        ("Sources", "sources.csv"),
-        ("Search log", "search-log.csv"),
+        ("provisions", "provisions.csv"), ("sources", "sources.csv"), ("search log", "search-log.csv")
     ):
         st.download_button(
-            f"Download {label.lower()} (.csv)",
-            (DATA / filename).read_bytes(),
-            filename,
-            "text/csv",
+            f"Download {label} (.csv)", (DATA / filename).read_bytes(), filename, "text/csv"
         )
 
-with method:
+
+def render_method():
+    st.header("How we read the public record")
     st.markdown(
-        "1. Find a passage by country, use, or patient option.\n"
-        "2. Open the official source and check the locator, status, scope, and dates.\n"
-        "3. Check which sources were searched before drawing conclusions about gaps."
+        f"This interface adapts Kochav Koren’s [*Manual Analógico do Planejamento em UX*]({BOOK}). "
+        "It starts with an encounter, follows the relations it puts in play, and makes room "
+        "to revise the question after reading. The scenarios are research entry points, not "
+        "fixed user profiles or evidence about what happened in practice."
+    )
+    st.markdown(
+        "1. **Situate the encounter.** Who is affected, and what is the institution doing?\n"
+        "2. **Check the passage.** Follow the exact locator, status, date, and scope.\n"
+        "3. **Revisit the question.** Note what the source leaves open and what to check next."
     )
     st.info("A missing entry does not show that a jurisdiction has no rule.")
     st.markdown(
-        f"[Read the codebook]({GITHUB}/blob/main/CODEBOOK.md) · "
-        f"[Check coverage]({GITHUB}/blob/main/COVERAGE.md) · "
+        f"[Codebook]({GITHUB}/blob/main/CODEBOOK.md) · "
+        f"[Coverage and limits]({GITHUB}/blob/main/COVERAGE.md) · "
         f"[Suggest a correction]({GITHUB}/blob/main/CONTRIBUTING.md)"
     )
-    st.caption(f"The public search log documents {len(searches)} search records.")
 
-st.divider()
-st.markdown(f"[View the project and source files on GitHub]({GITHUB})")
+
+def main():
+    st.set_page_config(page_title="QUALI Health | Explore the public record", layout="wide")
+    logo = ROOT / "docs/assets/quali-health-logo.svg"
+    if logo.is_file():
+        st.image(str(logo), width=300)
+    st.title("What can a patient know, question, or challenge?")
+    st.markdown("Explore how public rules and guidance shape encounters with AI in healthcare.")
+    st.caption("QUALI Health · A public research pilot by Kochav Koren")
+    records, sources, searches = load_catalog()
+    explore, downloads, method = st.tabs(("Explore by situation", "Download data", "Read the method"))
+    with explore:
+        render_explorer(records)
+    with downloads:
+        render_downloads(records, sources, searches)
+    with method:
+        render_method()
+    st.divider()
+    st.caption(
+        "Provisional coding. Independent second review is pending. Not a comprehensive "
+        "legal inventory or legal advice. No patient records are included."
+    )
+    st.markdown(f"[View the project on GitHub]({GITHUB})")
+
+
+if __name__ == "__main__":
+    main()

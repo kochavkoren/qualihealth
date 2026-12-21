@@ -6,6 +6,12 @@ Before we ask patients to trust AI, ask what the institution lets them know, que
 
 QUALI Health is a public record of rules and guidance on AI in healthcare. Start with a country, then follow a coded passage back to the source that supports it.
 
+## Explore the public app
+
+[Open QUALI Health on Streamlit](https://qualihealth.streamlit.app/). Start with a situation, find the passage and its limits, then note what you still need to check. The flow applies the contextual and iterative approach of Kochav Koren's [*Manual Analógico do Planejamento em UX*](https://editoraappris.com.br/produto/manual-analogico-do-planejamento-em-ux-figuras-de-interacao-e-o-loop-da-aprendizagem-continua/). The situations are research entry points, not fixed user profiles or claims about what happened in practice.
+
+To run the same interface locally: `python -m pip install -r requirements.txt`, then `streamlit run streamlit_app.py`.
+
 ## Download the research pilot
 
 | Workbook (.xlsx) | Coded passages | Official source records |
