@@ -446,6 +446,12 @@ def render_home():
     st.text("Explore where AI enters everyday experiences of health and what public policies say you can know, refuse, or challenge where you live.")
     st.caption("QUALI Health · A public research pilot by Kochav Koren")
     records, sources, searches = load_catalog()
+    st.markdown("### Who can find and use AI safeguards?")
+    st.write(
+        "A safeguard is not equally accessible if some people can find and use it and others cannot. "
+        "AI literacy is also a public responsibility. Institutions should make it clear what AI did, "
+        "who is accountable, and where a person can turn."
+    )
     st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
     st.markdown("### Where QUALI Health began")
     st.write("QUALI Health grew out of Kochav Koren’s experience of listening in a community wellness committee, where he has participated since 2026. A question stayed with him: how can someone know what technology has done in an experience of health if nobody told them it was there or asked whether they agreed to its use?")
@@ -529,6 +535,10 @@ def render_protections():
         "Then read what a public rule or guidance document says you may be told, decline, or challenge."
     )
     st.caption("The catalog shows what the public record says, not what happened to you or what applies to every case.")
+    st.write(
+        "The comparison asks more than whether a safeguard exists on paper: how clearly is it "
+        "explained, what does someone have to do to use it, and what has not been verified?"
+    )
     render_fortaleza_example()
     records, _, _ = load_catalog()
     render_explorer(records)
