@@ -20,6 +20,10 @@ QUALI Health is an open research project about how AI enters your experience of 
 
 To run the same interface locally: `python -m pip install -r requirements.txt`, then `streamlit run streamlit_app.py`.
 
+## U.S. policy updates
+
+- [U.S. policy update: AI in health, 21 December 2026](docs/updates/2026-12-21-us-health-ai.md) · Kochav Koren. Selected enacted laws, bills and proposals, with links to official texts. This update is separate from the Zenodo dataset.
+
 ## Download the research pilot
 
 | Workbook (.xlsx) | Coded passages | Official source records |

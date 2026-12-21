@@ -1,5 +1,11 @@
 {
   "pt-BR": {
+    "U.S. policy update: AI in health · 21 December 2026": "IA na saúde nos EUA: atualização de 21 de dezembro de 2026",
+    "By Kochav Koren · QUALI Health": "Kochav Koren · QUALI Health",
+    "**In force.** Louisiana requires verbal notice before a recording that AI will transcribe. Rhode Island requires notice and a post-visit accuracy check when AI documents a visit. Vermont’s law sets conditions on AI use in mental health services.": "**Em vigor.** A Louisiana exige aviso verbal antes de uma gravação que será transcrita por IA. Rhode Island exige aviso e revisão da exatidão do registro após a consulta quando se usa IA para documentá-la. Vermont estabelece condições para o uso de IA em serviços de saúde mental.",
+    "**Starting 1 January 2027.** Check California’s clinical AI laws and the specified coverage-review rules in Georgia and Colorado. **Not law:** bills in South Carolina and Texas, and an agency draft in Utah.": "**A partir de 1º de janeiro de 2027.** As leis californianas de IA clínica e as disposições indicadas de revisão de cobertura na Geórgia e no Colorado. **Ainda não são lei:** propostas da Carolina do Sul e do Texas, e uma minuta em Utah.",
+    "This is a dated, AI-assisted update based on selected official sources, not a full 51-jurisdiction survey or a revision of the Zenodo deposit. Independent second review is pending.": "Atualização datada, feita com assistência de IA a partir de fontes oficiais selecionadas. Não é uma varredura das 51 jurisdições nem uma revisão do depósito no Zenodo. Uma segunda revisão independente está pendente.",
+    "[Read the full update and official sources (English)]({0})": "[Leia o balanço completo e consulte as fontes oficiais (em inglês)]({0})",
     "**Cite the dataset:**": "**Como citar os dados:**",
     "QUALI Health is proudly open source. The code is on [GitHub](https://github.com/kochavkoren/qualihealth), and the open data are on [Zenodo](https://doi.org/10.5281/zenodo.25475736).": "O QUALI Health é, com orgulho, um projeto de código aberto. O código está no [GitHub](https://github.com/kochavkoren/qualihealth) e os dados abertos, no [Zenodo](https://doi.org/10.5281/zenodo.25475736).",
     "#### Open data": "#### Dados abertos",
@@ -225,6 +231,12 @@
     "Dr. Erik Garrett is Kochav Koren’s doctoral supervisor at Duquesne University.": "O Dr. Erik Garrett é orientador de doutorado de Kochav Koren na Duquesne University."
   },
   "de": {
+    "U.S. policy update: AI in health · 21 December 2026": "KI im US-Gesundheitswesen: Stand 21. Dezember 2026",
+    "By Kochav Koren · QUALI Health": "Von Kochav Koren · QUALI Health",
+    "**In force.** Louisiana requires verbal notice before a recording that AI will transcribe. Rhode Island requires notice and a post-visit accuracy check when AI documents a visit. Vermont’s law sets conditions on AI use in mental health services.": "**In Kraft.** Louisiana verlangt einen mündlichen Hinweis vor einer Aufnahme, die mit KI transkribiert werden soll. Rhode Island verlangt bei KI-gestützter Dokumentation einen Hinweis sowie eine Prüfung der Aufzeichnungen nach dem Termin. Vermont legt Bedingungen für den KI-Einsatz in der psychischen Gesundheitsversorgung fest.",
+    "**Starting 1 January 2027.** Check California’s clinical AI laws and the specified coverage-review rules in Georgia and Colorado. **Not law:** bills in South Carolina and Texas, and an agency draft in Utah.": "**Ab 1. Januar 2027.** Die kalifornischen Vorschriften zu klinischer KI und die genannten Bestimmungen zur Leistungsprüfung in Georgia und Colorado. **Noch kein Gesetz:** Vorlagen in South Carolina und Texas sowie ein Behördenentwurf in Utah.",
+    "This is a dated, AI-assisted update based on selected official sources, not a full 51-jurisdiction survey or a revision of the Zenodo deposit. Independent second review is pending.": "Diese datierte, KI-gestützte Aktualisierung stützt sich auf ausgewählte amtliche Quellen. Sie umfasst nicht alle 51 Rechtsräume und ändert den Zenodo-Datensatz nicht. Eine unabhängige Zweitprüfung steht aus.",
+    "[Read the full update and official sources (English)]({0})": "[Vollständigen Bericht und amtliche Quellen ansehen (Englisch)]({0})",
     "**Cite the dataset:**": "**Datensatz zitieren:**",
     "QUALI Health is proudly open source. The code is on [GitHub](https://github.com/kochavkoren/qualihealth), and the open data are on [Zenodo](https://doi.org/10.5281/zenodo.25475736).": "QUALI Health ist aus Überzeugung ein Open-Source-Projekt. Der Quellcode liegt auf [GitHub](https://github.com/kochavkoren/qualihealth), die offenen Daten auf [Zenodo](https://doi.org/10.5281/zenodo.25475736).",
     "#### Open data": "#### Offene Daten",

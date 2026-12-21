@@ -385,6 +385,12 @@ def render_explorer(records, defaults=None):
 
 def render_downloads(records, sources, searches):
     st.header(tr('Take the evidence with you'))
+    with st.expander(tr("U.S. policy update: AI in health · 21 December 2026")):
+        st.caption(tr("By Kochav Koren · QUALI Health"))
+        st.markdown(tr("**In force.** Louisiana requires verbal notice before a recording that AI will transcribe. Rhode Island requires notice and a post-visit accuracy check when AI documents a visit. Vermont’s law sets conditions on AI use in mental health services."))
+        st.markdown(tr("**Starting 1 January 2027.** Check California’s clinical AI laws and the specified coverage-review rules in Georgia and Colorado. **Not law:** bills in South Carolina and Texas, and an agency draft in Utah."))
+        st.caption(tr("This is a dated, AI-assisted update based on selected official sources, not a full 51-jurisdiction survey or a revision of the Zenodo deposit. Independent second review is pending."))
+        st.markdown(tr("[Read the full update and official sources (English)]({0})", "https://github.com/kochavkoren/qualihealth/blob/main/docs/updates/2026-12-21-us-health-ai.md"))
     if st.session_state.get("qh_language", "en") != "en":
         st.caption(tr("The source texts and downloadable datasets are kept in their published languages."))
     st.write(tr('{0} coded passages · {1} official source records · {2} documented searches', len(records), len(sources), len(searches)))
