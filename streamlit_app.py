@@ -19,6 +19,129 @@ MODULES = {
     "United Kingdom": (r"P-UK-", "QUALI-Health-UK-V3-Public.xlsx"),
     "United States": (r"P-\d+$", "QUALI-Health-USA-V8-Public.xlsx"),
 }
+JURISDICTIONS = {
+    "United States": {
+        "US": "United States (federal)",
+        "US-AL": "Alabama",
+        "US-AK": "Alaska",
+        "US-AZ": "Arizona",
+        "US-AR": "Arkansas",
+        "US-CA": "California",
+        "US-CO": "Colorado",
+        "US-CT": "Connecticut",
+        "US-DE": "Delaware",
+        "US-DC": "Washington, D.C.",
+        "US-FL": "Florida",
+        "US-GA": "Georgia",
+        "US-HI": "Hawaii",
+        "US-ID": "Idaho",
+        "US-IL": "Illinois",
+        "US-IN": "Indiana",
+        "US-IA": "Iowa",
+        "US-KS": "Kansas",
+        "US-KY": "Kentucky",
+        "US-LA": "Louisiana",
+        "US-ME": "Maine",
+        "US-MD": "Maryland",
+        "US-MA": "Massachusetts",
+        "US-MI": "Michigan",
+        "US-MN": "Minnesota",
+        "US-MS": "Mississippi",
+        "US-MO": "Missouri",
+        "US-MT": "Montana",
+        "US-NE": "Nebraska",
+        "US-NV": "Nevada",
+        "US-NH": "New Hampshire",
+        "US-NJ": "New Jersey",
+        "US-NM": "New Mexico",
+        "US-NY": "New York",
+        "US-NC": "North Carolina",
+        "US-ND": "North Dakota",
+        "US-OH": "Ohio",
+        "US-OK": "Oklahoma",
+        "US-OR": "Oregon",
+        "US-PA": "Pennsylvania",
+        "US-RI": "Rhode Island",
+        "US-SC": "South Carolina",
+        "US-SD": "South Dakota",
+        "US-TN": "Tennessee",
+        "US-TX": "Texas",
+        "US-UT": "Utah",
+        "US-VT": "Vermont",
+        "US-VA": "Virginia",
+        "US-WA": "Washington",
+        "US-WV": "West Virginia",
+        "US-WI": "Wisconsin",
+        "US-WY": "Wyoming"
+    },
+    "United Kingdom": {
+        "UK": "United Kingdom (UK-wide)",
+        "GB": "Great Britain (England, Scotland and Wales)",
+        "GB-ENG": "England",
+        "UK-NIR": "Northern Ireland",
+        "GB-SCT": "Scotland",
+        "GB-WLS": "Wales"
+    },
+    "Brazil": {
+        "BR": "Brazil (federal)",
+        "BR-AC": "Acre",
+        "BR-AL": "Alagoas",
+        "BR-AP": "Amapá",
+        "BR-AM": "Amazonas",
+        "BR-BA": "Bahia",
+        "BR-CE": "Ceará",
+        "BR-DF": "Federal District",
+        "BR-ES": "Espírito Santo",
+        "BR-GO": "Goiás",
+        "BR-MA": "Maranhão",
+        "BR-MT": "Mato Grosso",
+        "BR-MS": "Mato Grosso do Sul",
+        "BR-MG": "Minas Gerais",
+        "BR-PA": "Pará",
+        "BR-PB": "Paraíba",
+        "BR-PR": "Paraná",
+        "BR-PE": "Pernambuco",
+        "BR-PI": "Piauí",
+        "BR-RJ": "Rio de Janeiro (state)",
+        "BR-RJ-MUNICIPAL": "Rio de Janeiro (municipal)",
+        "BR-RN": "Rio Grande do Norte",
+        "BR-RS": "Rio Grande do Sul",
+        "BR-RO": "Rondônia",
+        "BR-RR": "Roraima",
+        "BR-SC": "Santa Catarina",
+        "BR-SP": "São Paulo",
+        "BR-SE": "Sergipe",
+        "BR-TO": "Tocantins"
+    },
+    "Germany": {
+        "EU": "European Union",
+        "DE": "Germany (federal)",
+        "DE-BW": "Baden-Württemberg",
+        "DE-BY": "Bavaria",
+        "DE-BE": "Berlin",
+        "DE-BB": "Brandenburg",
+        "DE-HB": "Bremen",
+        "DE-HH": "Hamburg",
+        "DE-HE": "Hesse",
+        "DE-MV": "Mecklenburg-Western Pomerania",
+        "DE-NI": "Lower Saxony",
+        "DE-NW": "North Rhine-Westphalia",
+        "DE-RP": "Rhineland-Palatinate",
+        "DE-SL": "Saarland",
+        "DE-SN": "Saxony",
+        "DE-ST": "Saxony-Anhalt",
+        "DE-SH": "Schleswig-Holstein",
+        "DE-TH": "Thuringia"
+    }
+}
+
+TERRITORY_LABELS = {
+    "United States": "State, D.C., or federal level",
+    "United Kingdom": "UK nation or wider jurisdiction",
+    "Brazil": "State, Federal District, or wider jurisdiction",
+    "Germany": "Land, federal level, or European Union",
+}
+
 SCENARIOS = {
     "A visit is recorded or transcribed": (
         "What can the person find out, decline, or ask someone to review?",
@@ -134,19 +257,41 @@ def render_journal(situation, question, row):
 
 
 def render_explorer(records):
-    st.header("Start with a situation")
-    st.write("Choose what is happening. Then ask what each person or institution can do.")
-    situation = st.selectbox("Situation", tuple(SCENARIOS))
+    country = st.selectbox("Where did it happen?", ("All four country modules", *MODULES))
+    countries = () if country == "All four country modules" else (country,)
+    scope = filter_catalog(records, countries, "")
+    if countries:
+        present = set(scope["jurisdiction"])
+        places = JURISDICTIONS[country]
+        codes = sorted(present | set(places), key=lambda code: places.get(code, code))
+        jurisdiction = st.selectbox(
+            TERRITORY_LABELS[country], ["", *codes],
+            format_func=lambda code: (
+                (places.get(code, code) + ("" if code in present else " · no entries yet"))
+                if code else "All jurisdictions in this module"
+            ),
+            key=f"jurisdiction_{country}",
+        )
+        if country == "Germany":
+            st.caption("A Land is a German federal state. Land-level, German federal, and EU entries are listed separately.")
+        if jurisdiction:
+            scope = scope.loc[scope["jurisdiction"].eq(jurisdiction)]
+            st.caption("Showing this jurisdiction only. Select all jurisdictions to read across levels.")
+            if scope.empty:
+                st.info(
+                    "No provision has been coded here in this pilot. "
+                    "This does not mean there is no rule; check the wider layers and the coverage notes."
+                )
+                st.markdown(f"[Read coverage and limits]({GITHUB}/blob/main/COVERAGE.md)")
+                return
+    situation = st.selectbox("What happened?", tuple(SCENARIOS))
     question, scenario_ids, cue = SCENARIOS[situation]
     st.markdown(f"**{question}**")
     st.caption(cue)
-    st.header("What protections apply where you live?")
-    st.write("Choose a jurisdiction and follow the passage back to its source. The catalog shows what the rules say, not what actually happened to you.")
-    countries = st.multiselect("Country modules", tuple(MODULES), placeholder="All four modules")
     query = st.text_input("Search the catalog", placeholder="Try consent, HIPAA, or AB 3030")
     guided = st.checkbox("Limit to this situation’s starting records", value=bool(scenario_ids),
                         key=f"guided_{situation}", disabled=not scenario_ids)
-    found = filter_catalog(records, countries, query, scenario_ids if guided else ())
+    found = filter_catalog(scope, (), query, scenario_ids if guided else ())
     st.caption(f"{len(found)} of {len(records)} coded passages · preliminary catalog")
     if found.empty:
         st.info(
@@ -234,24 +379,46 @@ def render_method():
     )
 
 
-def main():
-    st.set_page_config(page_title="QUALI Health | AI in your experience of health", layout="wide")
+def render_logo():
     logo = ROOT / "docs/assets/quali-health-logo.svg"
     if logo.is_file():
         st.image(str(logo), width=300)
+
+
+def render_home():
+    st.set_page_config(page_title="How real is AI’s presence in your experience of health? | QUALI Health")
+    render_logo()
     st.title("How real is AI’s presence in your experience of health?")
     st.markdown("You feel a pain that won’t go away. Before you speak to anyone, a health app asks what you’re feeling and suggests what to do next. Where did AI enter that experience? What did it change for you?")
     st.markdown("Follow what AI did, from the first question to any note, recommendation, or decision that followed. Then see what public rules say you can know, refuse, or challenge where you live.")
     st.text("Explore where AI enters everyday experiences of health and what public policies say you can know, refuse, or challenge where you live.")
     st.caption("QUALI Health · A public research pilot by Kochav Koren")
     records, sources, searches = load_catalog()
-    explore, downloads, method = st.tabs(("Explore by situation", "Download data", "Read the method"))
-    with explore:
-        render_explorer(records)
+    st.page_link(protections_page, label="What protections apply where you live?", icon=":material/arrow_forward:")
+    downloads, method = st.tabs(("Download data", "Read the method"))
     with downloads:
         render_downloads(records, sources, searches)
     with method:
         render_method()
+    render_footer()
+
+
+def render_protections():
+    st.set_page_config(page_title="What protections apply where you live? | QUALI Health")
+    render_logo()
+    st.page_link(home_page, label="Back to QUALI Health", icon=":material/arrow_back:")
+    st.title("What protections apply where you live?")
+    st.write(
+        "Start with where it happened and how AI entered the experience. "
+        "Then read what a public rule or guidance document says you may be told, decline, or challenge."
+    )
+    st.caption("The catalog shows what the public record says, not what happened to you or what applies to every case.")
+    records, _, _ = load_catalog()
+    render_explorer(records)
+    render_footer()
+
+
+def render_footer():
     st.divider()
     st.caption(
         "Provisional coding. Independent second review is pending. Not a comprehensive "
@@ -262,4 +429,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    st.set_page_config(layout="wide")
+    home_page = st.Page(render_home, title="QUALI Health", default=True)
+    protections_page = st.Page(render_protections, title="Explore protections", url_path="protections")
+    st.navigation([home_page, protections_page], position="hidden").run()
