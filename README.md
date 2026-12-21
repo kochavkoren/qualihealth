@@ -60,6 +60,16 @@ This website’s design, code, and text were produced with AI under Kochav Koren
 
 **Policy research:** The United States and Brazil modules were researched without AI assistance, as reported by Koren. The United Kingdom and Germany modules used AI assistance. Where the role of AI was not recorded for a particular entry, the record says so.
 
+## Research ethics and OSF
+
+The current QUALI Health catalog analyzes public policy documents: laws, bills, and official guidance. It does not recruit people or use interviews, observations of participants, private committee discussions, patient records, or identifiable private information. Kochav Koren’s lived experience motivated the question; it is not part of the dataset.
+
+This phase is public-document analysis, not a study of human participants. This statement describes the project’s scope; it is not a formal ethics-board determination or approval. If a future phase involves participants or private information, we will check the applicable ethics requirements before collecting or publishing those data.
+
+We plan to use the Open Science Framework (OSF) to archive dated, citable snapshots of the public dataset, protocol, codebook, and search log, linked to the matching GitHub version. GitHub remains the working repository. Personal accounts and committee discussions will not be deposited. The OSF record is planned and is not yet linked here.
+
+[Human-subjects research: HHS guidance](https://www.hhs.gov/ohrp/education-and-outreach/online-education/human-research-protection-training/lesson-2-what-is-human-subjects-research/index.html) · [How OSF registrations work](https://help.osf.io/article/330-registrations)
+
 ## About the project
 
 **United States.** Kochav Koren is a doctoral researcher at Duquesne University and a researcher affiliated with its [Center for Interpretive and Qualitative Research (CIQR)](https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/center-for-interpretive-and-qualitative-research/index.php). He thanks [Erik Garrett](https://www.duq.edu/faculty-and-staff/erik-garrett.php) for his academic guidance.
