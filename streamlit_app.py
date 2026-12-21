@@ -447,14 +447,18 @@ def render_method():
 LOCALES = {"en": "English", "pt-BR": "🇧🇷 Português", "de": "🇩🇪 Deutsch"}
 
 
+LOCALE_PATH = ROOT / "locales" / "ui.json"
+
+
 @st.cache_data
-def locale_catalog():
-    return json.loads((ROOT / "locales" / "ui.json").read_text(encoding="utf-8"))
+def locale_catalog(file_revision):
+    # Include the file revision so edits to the catalog invalidate the cached translations.
+    return json.loads(LOCALE_PATH.read_text(encoding="utf-8"))
 
 
 def tr(text, *args):
     language = st.session_state.get("qh_language", "en")
-    localized = text if language == "en" else locale_catalog().get(language, {}).get(text, text)
+    localized = text if language == "en" else locale_catalog(LOCALE_PATH.stat().st_mtime_ns).get(language, {}).get(text, text)
     return localized.format(*args) if args else localized
 
 
